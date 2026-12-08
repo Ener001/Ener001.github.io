@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ener Bozdogan · CS Student & Builder</title>
+<meta name="description" content="Ener Bozdogan: Computer Science student at TU/e Eindhoven. I build practical apps: voice AI assistants, real-time audio tools and automation.">
+<meta property="og:title" content="Ener Bozdogan · CS Student & Builder">
+<meta property="og:description" content="Computer Science student at TU/e. Voice AI, real-time audio, automation.">
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/107369658?v=4">
+<meta property="og:url" content="https://ener001.github.io/">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%237c5cff'/><text x='50%' y='56%' text-anchor='middle' dominant-baseline='middle' font-family='Arial' font-weight='700' font-size='30' fill='white'>EB</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0d12;--bg2:#11141b;--card:#141821;--line:#232836;--text:#e8eaf0;--muted:#9aa1b2;--dim:#6b7285;
+  --accent:#7c5cff;--accent2:#22d3ee;--ok:#34d399;
+  --grad:linear-gradient(120deg,var(--accent),var(--accent2));
+  --shadow:0 10px 40px -12px rgba(0,0,0,.6);
+}
+[data-theme="light"]{
+  --bg:#f7f8fb;--bg2:#eef0f6;--card:#ffffff;--line:#e2e5ee;--text:#12141a;--muted:#545b6e;--dim:#8a90a2;
+  --shadow:0 10px 30px -14px rgba(20,24,40,.25);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+a{color:inherit;text-decoration:none}
+.mono{font-family:"JetBrains Mono",monospace}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+/* background */
+.bg-grid{position:fixed;inset:0;z-index:-2;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse at 50% 0%,#000 0%,transparent 70%);opacity:.5}
+.glow{position:fixed;z-index:-1;width:620px;height:620px;border-radius:50%;filter:blur(120px);opacity:.22;pointer-events:none}
+.g1{background:var(--accent);top:-220px;left:-160px}.g2{background:var(--accent2);top:120px;right:-260px;opacity:.14}
+
+/* nav */
+nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 72%,transparent);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.logo span{width:30px;height:30px;border-radius:8px;background:var(--grad);display:grid;place-items:center;color:#fff;font-size:13px}
+.links{display:flex;gap:26px;font-size:14px;color:var(--muted)}
+.links a:hover{color:var(--text)}
+.tools{display:flex;gap:8px}
+.btn-ic{height:36px;min-width:36px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;font:600 12px Inter;display:grid;place-items:center}
+.btn-ic:hover{border-color:var(--accent)}
+.burger{display:none}
+
+/* hero */
+.hero{padding:96px 0 72px;display:grid;grid-template-columns:1.4fr .8fr;gap:48px;align-items:center}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--muted);background:var(--card)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 var(--ok);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.6)}70%{box-shadow:0 0 0 10px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+h1{font-size:clamp(40px,6vw,68px);line-height:1.04;letter-spacing:-.035em;font-weight:800;margin:20px 0 14px}
+.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.role{font-size:20px;color:var(--muted);min-height:32px}
+.role b{color:var(--text);font-weight:600}
+.caret{display:inline-block;width:2px;height:1.1em;background:var(--accent2);vertical-align:-3px;margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.lead{margin:18px 0 30px;color:var(--muted);max-width:560px;font-size:17px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:12px 18px;border-radius:12px;font-weight:600;font-size:14px;border:1px solid var(--line);background:var(--card);transition:transform .15s,border-color .15s}
+.btn:hover{transform:translateY(-2px);border-color:var(--accent)}
+.btn.primary{background:var(--grad);border:0;color:#fff}
+.btn svg{width:17px;height:17px}
+.photo{position:relative;justify-self:center}
+.photo img{width:260px;height:260px;border-radius:28px;object-fit:cover;border:1px solid var(--line);box-shadow:var(--shadow);position:relative;z-index:1}
+.photo::before{content:"";position:absolute;inset:-10px;border-radius:34px;background:var(--grad);opacity:.5;filter:blur(24px)}
+.initials{width:260px;height:260px;border-radius:28px;background:var(--grad);display:grid;place-items:center;color:#fff;font-size:72px;font-weight:800;position:relative;z-index:1}
+.card-float{position:absolute;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:12px;box-shadow:var(--shadow);white-space:nowrap}
+.cf1{bottom:-14px;left:-34px}.cf2{top:18px;right:-40px}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
+.stat{padding:22px;border-right:1px solid var(--line)}
+.stat:last-child{border:0}
+.stat b{font-size:28px;letter-spacing:-.03em;display:block}
+.stat span{font-size:13px;color:var(--muted)}
+
+/* sections */
+section{padding:96px 0 0}
+.eyebrow{font-size:12px;color:var(--accent2);letter-spacing:.18em;text-transform:uppercase;margin-bottom:10px}
+h2{font-size:clamp(28px,4vw,40px);letter-spacing:-.03em;line-height:1.1;margin-bottom:14px}
+.sub{color:var(--muted);max-width:620px;margin-bottom:40px}
+
+/* about */
+.about{display:grid;grid-template-columns:1.2fr 1fr;gap:28px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px}
+.panel p{color:var(--muted);margin-bottom:14px}
+.panel p:last-child{margin:0}
+.facts{display:grid;gap:14px}
+.fact{display:flex;justify-content:space-between;gap:16px;padding-bottom:14px;border-bottom:1px dashed var(--line);font-size:14px}
+.fact:last-child{border:0;padding:0}
+.fact span{color:var(--dim)}
+
+/* projects */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.chip{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:13px;cursor:pointer;font-family:Inter}
+.chip.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.proj{position:relative;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px;display:flex;flex-direction:column;transition:transform .2s,border-color .2s;overflow:hidden}
+.proj:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--accent) 60%,var(--line))}
+.proj::after{content:"";position:absolute;inset:0;background:radial-gradient(400px circle at var(--mx,50%) var(--my,0%),color-mix(in srgb,var(--accent) 14%,transparent),transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none}
+.proj:hover::after{opacity:1}
+.proj.featured{grid-column:span 2}
+.ptop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.picon{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:var(--bg2);border:1px solid var(--line)}
+.pmeta{display:flex;gap:12px;font-size:12px;color:var(--dim)}
+.proj h3{font-size:21px;letter-spacing:-.02em;margin-bottom:8px}
+.proj p{color:var(--muted);font-size:15px;margin-bottom:16px}
+.proj ul{list-style:none;display:grid;gap:6px;margin-bottom:18px;font-size:14px;color:var(--muted)}
+.proj li::before{content:"→ ";color:var(--accent2)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;margin-bottom:18px}
+.tag{font-size:12px;padding:4px 9px;border-radius:7px;background:var(--bg2);border:1px solid var(--line);color:var(--muted)}
+.plinks{display:flex;gap:16px;font-size:14px;font-weight:600}
+.plinks a{display:inline-flex;align-items:center;gap:6px}
+.plinks a:hover{color:var(--accent2)}
+.hidden{display:none!important}
+
+/* skills */
+.skills{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.skill h4{font-size:15px;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.bar{margin-bottom:14px}
+.bar-top{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+.bar-top span{color:var(--dim);font-size:12px}
+.track{height:6px;background:var(--bg2);border-radius:9px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--grad);border-radius:9px;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+
+/* timeline */
+.tl{position:relative;padding-left:28px}
+.tl::before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.ti{position:relative;margin-bottom:26px}
+.ti::before{content:"";position:absolute;left:-28px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.ti .when{font-size:12px;color:var(--accent2)}
+.ti h4{font-size:17px;margin:2px 0}
+.ti p{color:var(--muted);font-size:14px}
+
+/* contact */
+.contact{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:56px;text-align:center;position:relative;overflow:hidden}
+.contact::before{content:"";position:absolute;inset:0;background:radial-gradient(600px circle at 50% -20%,color-mix(in srgb,var(--accent) 25%,transparent),transparent 60%)}
+.contact>*{position:relative}
+.contact h2{font-size:clamp(30px,5vw,48px)}
+.contact .cta{justify-content:center;margin-top:28px}
+.copy{cursor:pointer}
+footer{padding:48px 0;color:var(--dim);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s,transform .7s}
+.reveal.in{opacity:1;transform:none}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:14px;font-weight:600;transition:transform .3s,opacity .3s;opacity:0;z-index:99}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+@media(max-width:860px){
+  .links{display:none;position:absolute;top:64px;left:0;right:0;flex-direction:column;gap:0;background:var(--bg);border-bottom:1px solid var(--line)}
+  .links.open{display:flex}.links a{padding:14px 24px;border-top:1px solid var(--line)}
+  .burger{display:grid}
+  .hero{grid-template-columns:1fr;padding-top:56px;text-align:left}
+  .photo{order:-1;justify-self:start}.initials{width:140px;height:140px;font-size:40px}.photo img{width:140px;height:140px;border-radius:22px}
+  .card-float{display:none}
+  .stats{grid-template-columns:repeat(2,1fr)}.stat:nth-child(2){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .about,.grid,.skills{grid-template-columns:1fr}.proj.featured{grid-column:auto}
+  .contact{padding:40px 22px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div><div class="glow g1"></div><div class="glow g2"></div>
+
+<nav>
+  <div class="wrap">
+    <a href="#top" class="logo"><span>EB</span>Ener Bozdogan</a>
+    <div class="links" id="links">
+      <a href="#about" data-i="nav_about">About</a>
+      <a href="#projects" data-i="nav_projects">Projects</a>
+      <a href="#skills" data-i="nav_skills">Skills</a>
+      <a href="#journey" data-i="nav_journey">Journey</a>
+      <a href="#contact" data-i="nav_contact">Contact</a>
+    </div>
+    <div class="tools">
+      <button class="btn-ic" id="langBtn" aria-label="Change language">TR</button>
+      <button class="btn-ic" id="themeBtn" aria-label="Toggle theme">☀︎</button>
+      <button class="btn-ic burger" id="burger" aria-label="Menu">☰</button>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap" id="top">
+  <header class="hero">
+    <div>
+      <div class="badge"><span class="dot"></span><span data-i="badge">Open to internships & side projects</span></div>
+      <h1><span data-i="hi">Hi, I'm</span> <span class="grad">Ener Bozdogan</span>.</h1>
+      <div class="role"><span data-i="iam">I build</span> <b id="typed"></b><span class="caret"></span></div>
+      <p class="lead" data-i="lead">Computer Science student at TU/e in Eindhoven. I build practical tools for problems I actually have: from a voice-controlled AI assistant for Windows to a real-time audio visualizer and a Dutch rental-listing tracker.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://www.linkedin.com/in/ethem-ener-bozdo%C4%9Fan-b8758827a" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>LinkedIn</a>
+        <a class="btn" href="https://github.com/Ener001" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.62-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3"/></svg>GitHub</a>
+        <a class="btn" href="#contact"><span data-i="cta_contact">Get in touch</span> →</a>
+      </div>
+    </div>
+    <div class="photo">
+      <img src="https://avatars.githubusercontent.com/u/107369658?v=4" alt="Ener Bozdogan" width="260" height="260" onerror="this.outerHTML='<div class=&quot;initials&quot;>EB</div>'">
+      <div class="card-float cf1">🎓 TU/e · Computer Science</div>
+      <div class="card-float cf2">📍 Eindhoven, NL</div>
+    </div>
+  </header>
+
+  <div class="stats reveal">
+    <div class="stat"><b id="repoCount">5+</b><span data-i="st_repos">Public projects</span></div>
+    <div class="stat"><b>88</b><span data-i="st_tests">Tests in BeatViz</span></div>
+    <div class="stat"><b>4</b><span data-i="st_langs">Languages spoken</span></div>
+    <div class="stat"><b>18</b><span data-i="st_age">Years old</span></div>
+  </div>
+
+  <section id="about" class="reveal">
+    <div class="eyebrow mono" data-i="ab_eye">01 · About</div>
+    <h2 data-i="ab_h">Building things that make everyday life easier.</h2>
+    <div class="about">
+      <div class="panel">
+        <p data-i="ab_p1">I'm an 18-year-old Computer Science student at Eindhoven University of Technology (TU/e), originally from Türkiye. Most of my projects start with a problem I run into myself, like finding a room in the Dutch rental market or wanting to talk to my PC instead of clicking through it.</p>
+        <p data-i="ab_p2">I care about shipping things that work end to end: clean architecture, real tests, a README someone else can follow, and safety where it matters, like human approval before an AI agent runs anything risky.</p>
+        <p data-i="ab_p3">Outside of code, you'll probably find me playing League of Legends.</p>
+      </div>
+      <div class="panel facts">
+        <div class="fact"><span data-i="f_study">Studying</span><b>BSc Computer Science · TU/e</b></div>
+        <div class="fact"><span data-i="f_based">Based in</span><b>Eindhoven, Netherlands</b></div>
+        <div class="fact"><span data-i="f_from">From</span><b data-i="f_from_v">Türkiye</b></div>
+        <div class="fact"><span data-i="f_focus">Focus</span><b data-i="f_focus_v">AI tools · Real-time apps · Automation</b></div>
+        <div class="fact"><span data-i="f_mail">Email</span><b><a class="copy" data-copy="ethemenerbozdogan@gmail.com">ethemenerbozdogan@gmail.com</a></b></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="reveal">
+      <div class="eyebrow mono" data-i="pr_eye">02 · Projects</div>
+      <h2 data-i="pr_h">Selected work</h2>
+      <p class="sub" data-i="pr_sub">Things I've designed, built and shipped. Star counts and last-update dates load live from GitHub.</p>
+      <div class="filters" id="filters">
+        <button class="chip on" data-f="all" data-i="flt_all">All</button>
+        <button class="chip" data-f="ai">AI</button>
+        <button class="chip" data-f="web">Web</button>
+        <button class="chip" data-f="python">Python</button>
+        <button class="chip" data-f="tool" data-i="flt_tool">Tools</button>
+      </div>
+    </div>
+    <div class="grid">
+      <article class="proj featured reveal" data-cat="ai python tool" data-repo="jarvis-assistant">
+        <div class="ptop"><div class="picon">🎙️</div><div class="pmeta mono"><span class="stars"></span><span class="upd"></span></div></div>
+        <h3>Jarvis · <span data-i="j_t">Voice AI Assistant for Windows</span></h3>
+        <p data-i="j_d">A desktop assistant you talk to. Say "Hey Jarvis", ask a question, and it answers out loud. It can read your screen, point at things on it and run tasks on your PC, but it asks for your approval before anything risky.</p>
+        <ul>
+          <li data-i="j_1">Local wake word and speech-to-text (openWakeWord + faster-whisper), Claude as the brain</li>
+          <li data-i="j_2">Voice profile so it only reacts to your voice; English and Turkish packs</li>
+          <li data-i="j_3">Safety policy, approval cards and an audit log for every tool call</li>
+          <li data-i="j_4">"Call" your PC from your phone over Tailscale</li>
+        </ul>
+        <div class="tags"><span class="tag">Python</span><span class="tag">PySide6 / Qt</span><span class="tag">asyncio</span><span class="tag">Whisper</span><span class="tag">Claude API</span><span class="tag">Win32</span></div>
+        <div class="plinks"><a href="https://github.com/Ener001/jarvis-assistant" target="_blank" rel="noopener"><span data-i="code">Source code</span> ↗</a></div>
+      </article>
+
+      <article class="proj reveal" data-cat="web tool" data-repo="beatviz">
+        <div class="ptop"><div class="picon">🎧</div><div class="pmeta mono"><span class="stars"></span><span class="upd"></span></div></div>
+        <h3>BeatViz</h3>
+        <p data-i="b_d">Real-time audio visualizer and beat analyzer. Detects tempo, beats and musical key from a YouTube link, mic or file, and renders it in six visual modes.</p>
+        <ul>
+          <li data-i="b_1">Lock-free ring buffer from an AudioWorklet, about 15–25 ms latency</li>
+          <li data-i="b_2">88 deterministic unit and integration tests</li>
+        </ul>
+        <div class="tags"><span class="tag">TypeScript</span><span class="tag">Web Audio</span><span class="tag">DSP</span><span class="tag">Canvas</span><span class="tag">Vitest</span></div>
+        <div class="plinks"><a href="https://github.com/Ener001/beatviz" target="_blank" rel="noopener"><span data-i="code">Source code</span> ↗</a></div>
+      </article>
+
+      <article class="proj reveal" data-cat="python tool" data-repo="FindhouseNL">
+        <div class="ptop"><div class="picon">🏠</div><div class="pmeta mono"><span class="stars"></span><span class="upd"></span></div></div>
+        <h3>FindhouseNL</h3>
+        <p data-i="h_d">Collects Dutch rental listings from Pararius, Funda, Holland2Stay and more in one place, merges duplicates and sends Telegram alerts for new ones.</p>
+        <ul>
+          <li data-i="h_1">Windows app and Android APK</li>
+          <li data-i="h_2">Built while searching for a room in Eindhoven myself</li>
+        </ul>
+        <div class="tags"><span class="tag">Python</span><span class="tag">Scraping</span><span class="tag">Telegram Bot</span><span class="tag">Android</span></div>
+        <div class="plinks"><a href="https://ener001.github.io/FindhouseNL/" target="_blank" rel="noopener"><span data-i="live">Live site</span> ↗</a><a href="https://github.com/Ener001/FindhouseNL" target="_blank" rel="noopener"><span data-i="code">Source code</span> ↗</a></div>
+      </article>
+
+      <article class="proj reveal" data-cat="web" data-repo="shot-yolu">
+        <div class="ptop"><div class="picon">🎲</div><div class="pmeta mono"><span class="stars"></span><span class="upd"></span></div></div>
+        <h3>Shot Yolu Online</h3>
+        <p data-i="s_d">A multiplayer party board game. A laptop or TV is the main screen and everyone joins by scanning a QR code; phones become the controllers.</p>
+        <ul>
+          <li data-i="s_1">Real-time rooms, reconnect support, mini-games</li>
+          <li data-i="s_2">One-click deploy to Render with a blueprint</li>
+        </ul>
+        <div class="tags"><span class="tag">Node.js</span><span class="tag">WebSockets</span><span class="tag">HTML/CSS/JS</span></div>
+        <div class="plinks"><a href="https://github.com/Ener001/shot-yolu" target="_blank" rel="noopener"><span data-i="code">Source code</span> ↗</a></div>
+      </article>
+
+      <article class="proj reveal" data-cat="ai tool">
+        <div class="ptop"><div class="picon">📱</div><div class="pmeta mono"><span data-i="wip">In progress</span></div></div>
+        <h3>Hayat Takip</h3>
+        <p data-i="ht_d">An all-in-one life tracker for Android: spending, food, steps, workouts and hobbies, with a built-in AI assistant.</p>
+        <div class="tags"><span class="tag">Kotlin</span><span class="tag">Android</span><span class="tag">AI</span></div>
+        <div class="plinks"><span style="color:var(--dim)" data-i="private">Private repo · coming soon</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section id="skills" class="reveal">
+    <div class="eyebrow mono" data-i="sk_eye">03 · Skills</div>
+    <h2 data-i="sk_h">Toolbox</h2>
+    <p class="sub" data-i="sk_sub">The languages I work in most, plus what I've picked up building the projects above.</p>
+    <div class="skills">
+      <div class="panel skill">
+        <h4>⌨️ <span data-i="sk_code">Programming</span></h4>
+        <div class="bar"><div class="bar-top">Python<span data-i="lv_strong">Strong</span></div><div class="track"><div class="fill" data-w="88"></div></div></div>
+        <div class="bar"><div class="bar-top">Java<span data-i="lv_good">Good</span></div><div class="track"><div class="fill" data-w="72"></div></div></div>
+        <div class="bar"><div class="bar-top">HTML & CSS<span data-i="lv_strong">Strong</span></div><div class="track"><div class="fill" data-w="85"></div></div></div>
+        <div class="bar"><div class="bar-top">JavaScript / TypeScript<span data-i="lv_good">Good</span></div><div class="track"><div class="fill" data-w="68"></div></div></div>
+      </div>
+      <div class="panel skill">
+        <h4>🗣️ <span data-i="sk_lang">Languages</span></h4>
+        <div class="bar"><div class="bar-top"><span style="color:var(--text);font-size:14px" data-i="l_tr">Turkish</span><span data-i="lv_native">Native</span></div><div class="track"><div class="fill" data-w="100"></div></div></div>
+        <div class="bar"><div class="bar-top"><span style="color:var(--text);font-size:14px" data-i="l_en">English</span><span data-i="lv_adv">Advanced</span></div><div class="track"><div class="fill" data-w="85"></div></div></div>
+        <div class="bar"><div class="bar-top"><span style="color:var(--text);font-size:14px" data-i="l_es">Spanish</span><span data-i="lv_basic">Basic</span></div><div class="track"><div class="fill" data-w="30"></div></div></div>
+        <div class="bar"><div class="bar-top"><span style="color:var(--text);font-size:14px" data-i="l_nl">Dutch</span><span data-i="lv_basic">Basic</span></div><div class="track"><div class="fill" data-w="25"></div></div></div>
+      </div>
+      <div class="panel skill">
+        <h4>🧰 <span data-i="sk_tools">Tools & tech</span></h4>
+        <div class="pills">
+          <span class="tag">Git & GitHub</span><span class="tag">Node.js</span><span class="tag">Kotlin</span><span class="tag">Android Studio</span><span class="tag">PySide6 / Qt</span><span class="tag">Web Audio API</span><span class="tag">LLM APIs</span><span class="tag">Speech (Whisper)</span><span class="tag">Vite</span><span class="tag">Vitest</span><span class="tag">WebSockets</span><span class="tag">Telegram Bots</span><span class="tag">Render</span><span class="tag">GitHub Pages</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="journey" class="reveal">
+    <div class="eyebrow mono" data-i="jr_eye">04 · Journey</div>
+    <h2 data-i="jr_h">Education & milestones</h2>
+    <div class="panel" style="margin-top:32px">
+      <div class="tl">
+        <div class="ti"><div class="when mono" data-i="t1_w">Dec 2026</div><h4 data-i="t1_h">Jarvis voice assistant</h4><p data-i="t1_p">Built a voice-first desktop AI agent with screen understanding and a safety-approval system.</p></div>
+        <div class="ti"><div class="when mono" data-i="t2_w">Dec 2026</div><h4 data-i="t2_h">BeatViz</h4><p data-i="t2_p">Real-time DSP: beat tracking, tempo and key detection in the browser, fully tested.</p></div>
+        <div class="ti"><div class="when mono" data-i="t3_w">Nov 2026</div><h4 data-i="t3_h">FindhouseNL & Shot Yolu</h4><p data-i="t3_p">First public tools: a rental-listing aggregator and a multiplayer party game.</p></div>
+        <div class="ti"><div class="when mono" data-i="t4_w">2026 – present</div><h4 data-i="t4_h">BSc Computer Science · TU/e</h4><p data-i="t4_p">Moved from Türkiye to Eindhoven to study at Eindhoven University of Technology.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="reveal">
+    <div class="contact">
+      <div class="eyebrow mono" data-i="ct_eye">05 · Contact</div>
+      <h2 data-i="ct_h">Let's build something together.</h2>
+      <p class="sub" style="margin:0 auto" data-i="ct_sub">Internships, student projects or just a chat about tech, my inbox is open.</p>
+      <div class="cta">
+        <a class="btn primary" href="mailto:ethemenerbozdogan@gmail.com">✉️ <span data-i="ct_mail">Send an email</span></a>
+        <a class="btn" href="https://www.linkedin.com/in/ethem-ener-bozdo%C4%9Fan-b8758827a" target="_blank" rel="noopener">LinkedIn ↗</a>
+        <a class="btn" href="https://github.com/Ener001" target="_blank" rel="noopener">GitHub ↗</a>
+        <a class="btn" href="https://www.instagram.com/ener_hex" target="_blank" rel="noopener">Instagram ↗</a>
+        <button class="btn copy" data-copy="ethemenerbozdogan@gmail.com" style="cursor:pointer;font-family:Inter;color:var(--text)">⧉ <span data-i="ct_copy">Copy email</span></button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>© <span id="yr"></span> Ener Bozdogan</span>
+    <span class="mono" data-i="foot">Built from scratch · Hosted on GitHub Pages</span>
+  </footer>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const TR={
+nav_about:"Hakkımda",nav_projects:"Projeler",nav_skills:"Yetenekler",nav_journey:"Yolculuk",nav_contact:"İletişim",
+badge:"Staj ve yan projelere açığım",hi:"Merhaba, ben",iam:"Geliştirdiklerim:",
+lead:"Eindhoven'daki TU/e'de Bilgisayar Bilimi öğrencisiyim. Kendi yaşadığım sorunlar için pratik araçlar yapıyorum: Windows için sesle çalışan bir yapay zeka asistanından gerçek zamanlı ses görselleştiricisine ve Hollanda kiralık ev takipçisine kadar.",
+cta_contact:"İletişime geç",st_repos:"Açık kaynak proje",st_tests:"BeatViz'deki test",st_langs:"Konuştuğum dil",st_age:"Yaş",
+ab_eye:"01 · Hakkımda",ab_h:"Günlük hayatı kolaylaştıran şeyler yapıyorum.",
+ab_p1:"18 yaşında, Türkiye'den gelen ve Eindhoven Teknik Üniversitesi'nde (TU/e) Bilgisayar Bilimi okuyan bir öğrenciyim. Projelerimin çoğu kendi karşılaştığım bir sorunla başlıyor: Hollanda'da ev bulmak ya da bilgisayara tıklamak yerine onunla konuşmak istemek gibi.",
+ab_p2:"Uçtan uca çalışan şeyler çıkarmayı önemsiyorum: temiz mimari, gerçek testler, başkasının takip edebileceği bir README ve gereken yerde güvenlik, örneğin bir yapay zeka ajanı riskli bir şey çalıştırmadan önce insan onayı.",
+ab_p3:"Kod dışında büyük ihtimalle League of Legends oynuyorumdur.",
+f_study:"Eğitim",f_based:"Yaşadığım yer",f_from:"Memleket",f_from_v:"Türkiye",f_focus:"Odak",f_focus_v:"Yapay zeka araçları · Gerçek zamanlı uygulamalar · Otomasyon",f_mail:"E-posta",
+pr_eye:"02 · Projeler",pr_h:"Seçilmiş işler",pr_sub:"Tasarlayıp geliştirdiğim ve yayınladığım işler. Yıldız sayıları ve güncelleme tarihleri GitHub'dan canlı geliyor.",flt_all:"Tümü",flt_tool:"Araçlar",
+j_t:"Windows için Sesli Yapay Zeka Asistanı",
+j_d:"Konuşarak kullandığın bir masaüstü asistanı. \"Hey Jarvis\" de, sorunu sor, sesli cevap versin. Ekranını okuyabiliyor, ekranda bir şeyi gösterebiliyor ve bilgisayarında işler yapabiliyor; riskli her şeyden önce onayını istiyor.",
+j_1:"Yerel uyandırma kelimesi ve konuşma tanıma (openWakeWord + faster-whisper), beyin olarak Claude",j_2:"Sadece senin sesine tepki vermesi için ses profili; İngilizce ve Türkçe dil paketleri",j_3:"Her araç çağrısı için güvenlik politikası, onay kartları ve kayıt",j_4:"Tailscale üzerinden telefondan bilgisayarını \"arama\"",
+code:"Kaynak kod",live:"Canlı site",
+b_d:"Gerçek zamanlı ses görselleştirici ve ritim analizcisi. YouTube linki, mikrofon ya da dosyadan tempo, vuruş ve tonu algılıyor, altı görsel modda gösteriyor.",b_1:"AudioWorklet'ten kilitsiz halka tampon, yaklaşık 15–25 ms gecikme",b_2:"88 deterministik birim ve entegrasyon testi",
+h_d:"Pararius, Funda, Holland2Stay ve daha fazlasından Hollanda kiralık ilanlarını tek yerde topluyor, tekrarları birleştiriyor ve yenileri için Telegram bildirimi gönderiyor.",h_1:"Windows uygulaması ve Android APK",h_2:"Eindhoven'da kendime oda ararken geliştirdim",
+s_d:"Çok oyunculu bir parti tahta oyunu. Laptop ya da TV ana ekran oluyor, herkes QR kodu okutarak katılıyor; telefonlar kumanda oluyor.",s_1:"Gerçek zamanlı odalar, yeniden bağlanma, mini oyunlar",s_2:"Render'a tek tıkla kurulum",
+wip:"Geliştiriliyor",ht_d:"Android için hepsi bir arada yaşam takipçisi: harcama, yemek, adım, antrenman ve hobiler, yerleşik bir yapay zeka asistanıyla.",private:"Özel repo · yakında",
+sk_eye:"03 · Yetenekler",sk_h:"Araç kutum",sk_sub:"En çok kullandığım diller ve yukarıdaki projeleri yaparken öğrendiklerim.",
+sk_code:"Programlama",sk_lang:"Diller",sk_tools:"Araçlar ve teknolojiler",lv_strong:"İyi",lv_good:"Orta-iyi",lv_native:"Ana dil",lv_adv:"İleri",lv_basic:"Başlangıç",
+l_tr:"Türkçe",l_en:"İngilizce",l_es:"İspanyolca",l_nl:"Felemenkçe",
+jr_eye:"04 · Yolculuk",jr_h:"Eğitim ve kilometre taşları",
+t1_w:"Aralık 2026",t1_h:"Jarvis sesli asistan",t1_p:"Ekranı anlayan ve onay sistemiyle güvenli çalışan, sesle kullanılan bir masaüstü yapay zeka ajanı geliştirdim.",
+t2_w:"Aralık 2026",t2_h:"BeatViz",t2_p:"Tarayıcıda gerçek zamanlı sinyal işleme: ritim takibi, tempo ve ton algılama, tamamen test edilmiş.",
+t3_w:"Kasım 2026",t3_h:"FindhouseNL ve Shot Yolu",t3_p:"İlk açık araçlarım: kiralık ilan toplayıcı ve çok oyunculu bir parti oyunu.",
+t4_w:"2026 – günümüz",t4_h:"Bilgisayar Bilimi Lisans · TU/e",t4_p:"Eindhoven Teknik Üniversitesi'nde okumak için Türkiye'den Eindhoven'a taşındım.",
+ct_eye:"05 · İletişim",ct_h:"Birlikte bir şey yapalım.",ct_sub:"Staj, öğrenci projeleri ya da sadece teknoloji sohbeti için mesaj kutum açık.",ct_mail:"E-posta gönder",ct_copy:"E-postayı kopyala",
+foot:"Sıfırdan yazıldı · GitHub Pages'te yayında"
+};
+const ROLES={en:["voice AI assistants.","real-time audio tools.","apps that save time.","things that actually ship."],tr:["sesli yapay zeka asistanları.","gerçek zamanlı ses araçları.","zaman kazandıran uygulamalar.","gerçekten çalışan şeyler."]};
+const EN={};document.querySelectorAll("[data-i]").forEach(el=>EN[el.dataset.i]=el.textContent);
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let lang=store.get("lang")||((navigator.language||"").toLowerCase().startsWith("tr")?"tr":"en");
+function applyLang(){
+  const d=lang==="tr"?TR:EN;
+  document.querySelectorAll("[data-i]").forEach(el=>{const v=d[el.dataset.i];if(v!==undefined)el.textContent=v});
+  document.documentElement.lang=lang;document.getElementById("langBtn").textContent=lang==="tr"?"EN":"TR";
+  ri=0;ci=0;del=false;renderMeta();
+}
+document.getElementById("langBtn").onclick=()=>{lang=lang==="tr"?"en":"tr";store.set("lang",lang);applyLang()};
+
+// theme
+const savedTheme=store.get("theme");
+if(savedTheme)document.documentElement.dataset.theme=savedTheme;
+else if(matchMedia("(prefers-color-scheme: light)").matches)document.documentElement.dataset.theme="light";
+const tb=document.getElementById("themeBtn");const setIc=()=>tb.textContent=document.documentElement.dataset.theme==="dark"?"☀︎":"☾";setIc();
+tb.onclick=()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=t;store.set("theme",t);setIc()};
+
+// mobile menu
+const links=document.getElementById("links");
+document.getElementById("burger").onclick=()=>links.classList.toggle("open");
+links.querySelectorAll("a").forEach(a=>a.onclick=()=>links.classList.remove("open"));
+
+// typing
+const typed=document.getElementById("typed");let ri=0,ci=0,del=false;
+(function tick(){const w=ROLES[lang][ri%ROLES[lang].length];
+  if(!del){ci++;if(ci>w.length){del=true;return setTimeout(tick,1600)}}else{ci--;if(ci===0){del=false;ri++}}
+  typed.textContent=w.slice(0,ci);setTimeout(tick,del?35:70)})();
+
+// reveal + bars
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");e.target.querySelectorAll(".fill").forEach(f=>f.style.width=f.dataset.w+"%");io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+
+// filters
+document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{
+  document.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));c.classList.add("on");
+  const f=c.dataset.f;document.querySelectorAll(".proj").forEach(p=>p.classList.toggle("hidden",f!=="all"&&!p.dataset.cat.includes(f)));
+});
+
+// card spotlight
+document.querySelectorAll(".proj").forEach(p=>p.addEventListener("pointermove",e=>{const r=p.getBoundingClientRect();p.style.setProperty("--mx",e.clientX-r.left+"px");p.style.setProperty("--my",e.clientY-r.top+"px")}));
+
+// copy email
+const toast=document.getElementById("toast");
+document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",async e=>{e.preventDefault();
+  try{await navigator.clipboard.writeText(b.dataset.copy);toast.textContent=lang==="tr"?"E-posta kopyalandı ✓":"Email copied ✓"}catch(err){toast.textContent=b.dataset.copy}
+  toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),1800)}));
+
+// live GitHub data
+let repoData={};
+function rel(d){const days=Math.floor((Date.now()-new Date(d))/864e5);
+  if(lang==="tr")return days<1?"bugün güncellendi":days+" gün önce";
+  return days<1?"updated today":days===1?"1 day ago":days+" days ago"}
+function renderMeta(){document.querySelectorAll(".proj[data-repo]").forEach(p=>{const r=repoData[p.dataset.repo.toLowerCase()];if(!r)return;
+  p.querySelector(".stars").textContent="★ "+r.stargazers_count;p.querySelector(".upd").textContent=rel(r.pushed_at)})}
+fetch("https://api.github.com/users/Ener001/repos?per_page=100").then(r=>r.ok?r.json():[]).then(list=>{
+  if(!Array.isArray(list))return;list.forEach(r=>repoData[r.name.toLowerCase()]=r);
+  const n=list.filter(r=>!r.fork&&r.name.toLowerCase()!=="ener001"&&r.name.toLowerCase()!=="ener001.github.io").length;
+  if(n)document.getElementById("repoCount").textContent=n;renderMeta()}).catch(()=>{});
+
+document.getElementById("yr").textContent=new Date().getFullYear();
+applyLang();
+</script>
+</body>
+</html>
