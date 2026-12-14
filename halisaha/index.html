@@ -833,6 +833,30 @@ function adj(m,V,single){
   if(v&&single){const w=v.T/(v.T+1500)*.3;m.outs.forEach(o=>o.p=Math.min(.97,o.p*(1+w)))}
   m.outs.forEach(o=>{o.odd=clamp(Math.round(100/(Math.max(o.p,.001)*MARGIN))/100,1.01,single?25:60)});
 }
+function predOf(mk,o){
+  if(mk==='ms')return o==='1'?(i,j)=>i>j:o==='2'?(i,j)=>i<j:(i,j)=>i===j;
+  if(mk==='cs')return o==='1X'?(i,j)=>i>=j:o==='X2'?(i,j)=>i<=j:(i,j)=>i!==j;
+  if(mk.startsWith('au')){const l=+mk.slice(2);return o==='a'?(i,j)=>i+j<l:(i,j)=>i+j>l}
+  if(mk==='kg')return o==='v'?(i,j)=>i>0&&j>0:(i,j)=>!(i>0&&j>0);
+  if(mk==='tc')return o==='t'?(i,j)=>(i+j)%2===1:(i,j)=>(i+j)%2===0;
+  if(mk==='tg'){const [lo,hi]=o.split('-').map(Number);return(i,j)=>i+j>=lo&&i+j<=hi}
+  return null;
+}
+// Kuponun oranı: aynı maçtaki skor bahisleri birlikte gerçekleşme ihtimalinden, diğerleri çarpılarak.
+function slipOdd(L){
+  let odd=1,bad=null;const by={};
+  L.forEach(x=>{(by[x.m]=by[x.m]||[]).push(x)});
+  Object.entries(by).forEach(([m,xs])=>{
+    const sc=xs.filter(x=>predOf(x.mk,x.o)),other=xs.filter(x=>!predOf(x.mk,x.o));
+    other.forEach(x=>odd*=x.odd);
+    if(sc.length<2){sc.forEach(x=>odd*=x.odd);return}
+    const s=S.squads.find(q=>q.id===m);if(!s){sc.forEach(x=>odd*=x.odd);return}
+    const fs=sc.map(x=>predOf(x.mk,x.o)),pj=sumP(model(s),(i,j)=>fs.every(f=>f(i,j)));
+    if(pj<.0005){bad=s;return}
+    odd*=clamp(1/(pj*MARGIN),1.01,500);
+  });
+  return{odd:Math.round(odd*100)/100,bad};
+}
 function evalSel(x){
   const s=S.squads.find(q=>q.id===x.m);if(!s)return'void';if(!(played(s)&&hasScore(s)))return'pend';
   const [a,b]=scoreOf(s).map(Number),t=a+b,E=evs(s),G=E.filter(e=>e.k==='goal');
@@ -848,7 +872,7 @@ function evalSel(x){
   return'void';
 }
 function betSt(b){const st=b.sels.map(evalSel);if(st.includes('lost'))return{s:'lost',st};if(st.includes('pend'))return{s:'pend',st};
-  const live=b.sels.filter((x,i)=>st[i]==='won');if(!live.length)return{s:'void',st,odd:1};return{s:'won',st,odd:live.reduce((a,x)=>a*x.odd,1)}}
+  const live=b.sels.filter((x,i)=>st[i]==='won');if(!live.length)return{s:'void',st,odd:1};if(live.length===b.sels.length)return{s:'won',st,odd:b.odd};return{s:'won',st,odd:slipOdd(live).odd}}
 function bal(name){let v=START;Object.values(S.bets).filter(b=>tkey(b.by)===tkey(name)).forEach(b=>{v-=b.stake;const r=betSt(b);if(r.s==='won')v+=b.stake*r.odd;else if(r.s==='void')v+=b.stake});return Math.round(v)}
 let slip=[],stake=50;
 function renderBets(){
@@ -862,12 +886,12 @@ function renderBets(){
     <div class="xg">Beklenen skor <b>${M.la.toFixed(1)} – ${M.lb.toFixed(1)}</b> · form ${formHtml(s.teams[0].name,s)} / ${formHtml(s.teams[1].name,s)}${M.A.n+M.B.n?'':' · geçmiş maç yok, oranlar ortalamaya göre'}</div>
     <div class="mkts">${main.map(m=>`<div class="mkt"><h4>${esc(m.name)}</h4><div class="ods">${m.outs.map(o=>btn(s,m,o)).join('')}</div></div>`).join('')}</div>
     ${pg.length?`<details class="pg"><summary>Gol atar (oyuncu) · ${pg.length}</summary><div class="ods">${pg.map(m=>btn(s,m,m.outs[0])).join('')}</div></details>`:''}</section>`};
-  const tot=slip.reduce((a,x)=>a+x.odd,0)&&slip.reduce((a,x)=>a*x.odd,1);
+  const SO=slipOdd(slip),tot=slip.length?SO.odd:0,same=slip.some(x=>slip.filter(y=>y.m===x.m&&predOf(y.mk,y.o)).length>1);
   const mine=who?Object.values(S.bets).filter(b=>tkey(b.by)===tkey(who)).sort((a,b)=>b.at-a.at):[];
   const people=[...new Set([...Object.values(S.bets).map(b=>b.by.trim()),...(who?[who]:[])])].filter(Boolean);
   const board=people.map(n=>{const B=Object.values(S.bets).filter(b=>tkey(b.by)===tkey(n));return{n,v:bal(n),w:B.filter(b=>betSt(b).s==='won').length,c:B.length}}).sort((a,b)=>b.v-a.v);
   const SL={won:'Kazandı',lost:'Kaybetti',pend:'Bekliyor',void:'İade'};
-  const cpHtml=b=>{const r=betSt(b);return `<div class="cp ${r.s}"><div class="cl"><b>${b.sels.length>1?b.sels.length+"'li kombine":'Tekli'} · ${b.odd.toFixed(2)}</b><span class="sx ${r.s}">${SL[r.s]}</span></div>
+  const cpHtml=b=>{const r=betSt(b);return `<div class="cp ${r.s}"><div class="cl"><b>${b.sels.length>1?(new Set(b.sels.map(x=>x.m)).size===1?'Aynı maç kombinesi':b.sels.length+"'li kombine"):'Tekli'} · ${b.odd.toFixed(2)}</b><span class="sx ${r.s}">${SL[r.s]}</span></div>
     ${b.sels.map((x,i)=>`<div class="cl"><span>${esc(x.lbl)} <small>${esc(x.mlbl)}</small></span><span>${x.odd.toFixed(2)} ${r.st[i]==='won'?'✓':r.st[i]==='lost'?'✗':r.st[i]==='void'?'–':''}</span></div>`).join('')}
     <div class="cl"><small>${esc(new Date(b.at).toLocaleDateString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))} · ${b.stake} jeton</small><b>${r.s==='won'?'+'+Math.round(b.stake*r.odd):r.s==='lost'?'-'+b.stake:r.s==='void'?'iade':'olası '+Math.round(b.stake*b.odd)}</b></div>
     ${r.s==='pend'&&b.sels.every(x=>{const s=S.squads.find(q=>q.id===x.m);return s&&!closed(s)})?`<button class="b sm" data-cx="${esc(b.id)}">Kuponu iptal et</button>`:''}</div>`};
@@ -875,8 +899,8 @@ function renderBets(){
   <p class="note">Sadece eğlence için: gerçek para yok, herkes ${START} sanal jetonla başlar. Kupon, maç saati gelince kapanır; skor girilince kendiliğinden sonuçlanır.</p>
   <div class="bet"><div class="bm">${open.length?open.map(matchHtml).join(''):'<div class="emp">Bahse açık maç yok. Yaklaşan maçlara tarih ve saat ekle.</div>'}</div>
   <aside class="slip evc"><h3 style="margin:0;font:700 24px 'Barlow Condensed',sans-serif">Kupon${slip.length?` · ${slip.length}`:''}</h3>
-   ${slip.length?slip.map((x,i)=>`<div class="sl"><span>${esc(x.lbl)}<small>${esc(x.mname)} · ${esc(x.mlbl)}</small></span><b>${x.odd.toFixed(2)}</b><button class="b ic" data-rm="${i}" aria-label="Seçimi kaldır">×</button></div>`).join(''):'<p class="note" style="margin:0">Oranlara dokunarak kupona ekle. Aynı maçtan tek seçim olur, farklı maçları birleştirirsen kombine olur.</p>'}
-   ${slip.length?`<div class="tot"><span>Toplam oran</span><b>${tot.toFixed(2)}</b></div>
+   ${slip.length?slip.map((x,i)=>`<div class="sl"><span>${esc(x.lbl)}<small>${esc(x.mname)} · ${esc(x.mlbl)}</small></span><b>${x.odd.toFixed(2)}</b><button class="b ic" data-rm="${i}" aria-label="Seçimi kaldır">×</button></div>`).join(''):'<p class="note" style="margin:0">Oranlara dokunarak kupona ekle. Aynı maçtan farklı bahis türlerini (ör. maç sonucu + alt/üst) ya da farklı maçları birleştirerek kombine yapabilirsin.</p>'}
+   ${slip.length?`${same?'<p class="note" style="margin:4px 0 0">Aynı maç kombinesi: oran, seçimlerin birlikte gerçekleşme ihtimaline göre hesaplanır, tek tek oranların çarpımı değildir.</p>':''}<div class="tot"><span>Toplam oran</span><b>${tot.toFixed(2)}</b></div>
    <label>Yatırılacak jeton<input id="bst" type="number" min="1" inputmode="numeric" value="${stake}"></label>
    <div class="chips2">${[10,50,100,250].map(v=>`<button class="b sm" data-stk="${v}">${v}</button>`).join('')}${who?`<button class="b sm" data-stk="${Math.max(0,bal(who))}">Hepsi</button>`:''}</div>
    <div class="tot"><span>Olası kazanç</span><b>${Math.round(stake*tot)}</b></div>
@@ -895,14 +919,15 @@ function renderBets(){
     const [m,mk,o]=b.dataset.bet.split('|'),s=S.squads.find(q=>q.id===m);if(!s)return;
     const i=slip.findIndex(x=>x.m===m&&x.mk===mk&&x.o===o);
     if(i>=0)slip.splice(i,1);else{const mm=mkts(s).find(x=>x.mk===mk),oo=mm&&mm.outs.find(x=>x.o===o);if(!oo)return;
-      slip=slip.filter(x=>x.m!==m);slip.push({m,mk,o,odd:oo.odd,lbl:mk.startsWith('gl:')?oo.lbl+' gol atar':oo.lbl,mname:mm.name,mlbl:s.teams[0].name+' – '+s.teams[1].name})}
+      const next=slip.filter(x=>!(x.m===m&&x.mk===mk)).concat([{m,mk,o,odd:oo.odd}]);if(slipOdd(next).bad)return toast('Bu seçim kupondaki diğer seçimle çelişiyor, ikisi birlikte olamaz');
+      slip=slip.filter(x=>!(x.m===m&&x.mk===mk));slip.push({m,mk,o,odd:oo.odd,lbl:mk.startsWith('gl:')?oo.lbl+' gol atar':mk.startsWith('au')?mm.name.replace(' Alt/Üst','')+' '+oo.lbl:mk==='kg'?'Karşılıklı gol '+oo.lbl.toLowerCase():mk==='tg'?oo.lbl+' gol':oo.lbl,mname:mm.name,mlbl:s.teams[0].name+' – '+s.teams[1].name})}
     renderBets()});
   const pb=$('#bplay');if(pb)pb.onclick=()=>{
     const by=me();if(!by){toast('Önce adını yaz');$('#bme').focus();return}
     if(!(stake>=1))return toast('Jeton miktarı gir');if(stake>bal(by))return toast(`Bakiyen yetmiyor (${bal(by)} jeton)`);
     const fresh=slip.map(x=>{const s=S.squads.find(q=>q.id===x.m);if(!s||closed(s))return null;const mm=mkts(s).find(y=>y.mk===x.mk),oo=mm&&mm.outs.find(y=>y.o===x.o);return oo?{...x,odd:oo.odd}:null});
     if(fresh.includes(null)){toast('Bir maç bahse kapandı, kuponu kontrol et');slip=slip.filter((x,i)=>fresh[i]);return renderBets()}
-    const odd=Math.round(fresh.reduce((a,x)=>a*x.odd,1)*100)/100;
+    const so=slipOdd(fresh);if(so.bad){toast('Kupondaki seçimler birbiriyle çelişiyor');return renderBets()}const odd=so.odd;
     put('bets',{id:uid(),by,stake,odd,sels:fresh.map(({m,mk,o,odd,lbl,mlbl})=>({m,mk,o,odd,lbl,mlbl})),at:Date.now()});
     slip=[];renderBets();toast(`Kupon oynandı: ${stake} jeton, oran ${odd.toFixed(2)}`)};
 }
