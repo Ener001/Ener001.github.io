@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Cache-Control" content="no-cache"><meta http-equiv="Pragma" content="no-cache">
 <title>Halı saha kadro</title>
 <meta name="claude:search" content="Halı saha maçları için kadro ve diziliş planlayıcısı. Oyuncu eklenir, düzenlenir, silinir; yeşil bir saha üzerinde forma renkli oyuncular sürüklenerek pozisyon ayarlanır, yedekler ve oyuncu değişikliği yönetilir, rakip takım da aynı sahada görünür. Birden fazla kadro kaydedilip WhatsApp'a kopyalanabilir; futbol taktik tahtası ve takım dizilişi aracı gibi.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -405,7 +405,7 @@ const cur=()=>S.squads.find(s=>s.id===S.active)||S.squads[0];
 const P=(t,id)=>cur().teams[t].players.find(p=>p.id===id);
 const snap=()=>{H.push(JSON.stringify(S));if(H.length>80)H.shift()};
 function saveLocal(){try{localStorage.setItem(K,JSON.stringify(S));return true}catch(e){return false}}
-function status(k){$('#st').textContent={ok:'Kaydedildi · sayfayı açan herkes aynı kadroyu görür',local:'Bu tarayıcıda kaydediliyor',wait:'Bağlanıyor…',err:'Kaydedilemedi, bu tarayıcıda duruyor'}[k]}
+function status(k){$('#st').textContent={ok:'Kaydedildi · sayfayı açan herkes aynı kadroyu görür',local:'Bu tarayıcıda kaydediliyor',wait:'Bağlanıyor…',slow:'Bağlanıyor… internet yavaş olabilir, sayfayı yenile',err:'Kaydedilemedi, bu tarayıcıda duruyor'}[k]}
 function write(sq){
   if(!db)return;clearTimeout(T[sq.id]);
   T[sq.id]=setTimeout(async()=>{try{await db.doc('squads/'+sq.id).set(JSON.parse(JSON.stringify(sq)));status('ok')}catch(e){status('err')}finally{delete T[sq.id]}},600);
@@ -665,7 +665,7 @@ const me=()=>{try{return localStorage.getItem('hs-me')||meV}catch(e){return meV}
 const setMe=v=>{meV=v;try{localStorage.setItem('hs-me',v)}catch(e){}};
 function put(k,rec){S[k][rec.id]=rec;saveLocal();if(db)db.doc(k+'/'+rec.id).set(JSON.parse(JSON.stringify(rec))).catch(()=>status('err'))}
 function drop(k,id){delete S[k][id];saveLocal();if(db)db.doc(k+'/'+id).delete().catch(()=>status('err'))}
-function putProf(sl,patch){put('profiles',{...prof(sl),...patch,id:sl,upd:Date.now()})}
+function putProf(sl,patch){const r={...prof(sl),...patch,id:sl,upd:Date.now()};delete r.sample;put('profiles',r)}
 const rOf=(m,p)=>Object.values(S.ratings).filter(r=>r.m===m&&r.p===p);
 const avgR=(m,p)=>{const l=rOf(m,p);return l.length?l.reduce((a,r)=>a+ +r.v,0)/l.length:null};
 const rCol=v=>v>=8.5?'#1565c0':v>=7.5?'#1f9d4c':v>=6.5?'#7cb342':v>=5.5?'#f29100':'#d32f2f';
@@ -783,9 +783,9 @@ function seedSample(){
   const past=S.squads.find(q=>q.sample&&isPast(q))||S.squads.find(q=>isPast(q));if(!past)return;
   const R={Emre:[7,7.5],Burak:[6.5,7],Mert:[5,5.5],Okan:[8,8.5,8],Can:[8,7.5],Serkan:[7,7.5],Yusuf:[9.5,9,9],Kaan:[7],Hakan:[6,6.5],Ali:[7,6.5],Cem:[6,5.5],Onur:[6],Deniz:[7.5,7],Murat:[7,7],Sinan:[6,6.5]};
   const by=['Can','Ali','Emre'];
-  past.teams.forEach(t=>t.players.forEach(p=>(R[p.name]||[]).forEach((v,i)=>{const id='r-'+past.id+'-'+p.id+'-'+slug(by[i]);S.ratings[id]={id,m:past.id,p:p.id,by:by[i],v,at:Date.now()}})));
-  S.profiles.yusuf={id:'yusuf',name:'Yusuf',nick:'Golcü Yusuf',bio:'Ceza sahasında ne bulursa gole çevirir. Sol ayağı sağından iyi.'};
-  const n=uid();S.notes[n]={id:n,who:'yusuf',by:'Can',tx:'Geçen haftaki ikinci golü efsaneydi.',at:Date.now()-86400000};
+  past.teams.forEach(t=>t.players.forEach(p=>(R[p.name]||[]).forEach((v,i)=>{const id='r-'+past.id+'-'+p.id+'-'+slug(by[i]);S.ratings[id]={id,m:past.id,p:p.id,by:by[i],v,at:Date.now(),sample:true}})));
+  S.profiles.yusuf={id:'yusuf',sample:true,name:'Yusuf',nick:'Golcü Yusuf',bio:'Ceza sahasında ne bulursa gole çevirir. Sol ayağı sağından iyi.'};
+  const n=uid();S.notes[n]={id:n,sample:true,who:'yusuf',by:'Can',tx:'Geçen haftaki ikinci golü efsaneydi.',at:Date.now()-86400000};
 }
 const START=1000,MARGIN=1.08;
 function closed(s){if(played(s)&&hasScore(s))return true;if(!s.date)return false;const d=new Date(s.date+'T'+(s.time||'23:59'));return !isNaN(d)&&d<=new Date()}
@@ -1162,24 +1162,31 @@ route();
     if(window.claude&&window.claude.use)d=await window.claude.use('db');
     else if(FB&&FB.projectId){status('wait');d=await fbInit()}
     if(!d)return;db=d;status('wait');
-    const to=setTimeout(()=>status('local'),10000);
+    const to=setTimeout(()=>status('slow'),10000);
+    let sqFirst=true;const first={};
+    const isSeed=(k,r)=>!!r.sample||(k==='ratings'&&S.squads.some(q=>q.sample&&r.m===q.id))||(k==='profiles'&&r.id==='yusuf'&&r.nick==='Golcü Yusuf'&&!r.upd)||(k==='notes'&&r.tx==='Geçen haftaki ikinci golü efsaneydi.');
     db.collection('squads').onSnapshot(sn=>{
+      if(sn.metadata&&sn.metadata.fromCache&&sqFirst)return;
       clearTimeout(to);
-      if(!sn.docs.length){if(!(sn.metadata&&sn.metadata.fromCache)){needAll=true;status('ok')}return}
-      const map=new Map(S.squads.map(s=>[s.id,s]));
-      const list=sn.docs.map(x=>{const v=x.data(),id=v.id||x.id;return T[id]&&map.get(id)?map.get(id):JSON.parse(JSON.stringify(v))});
-      Object.keys(T).forEach(id=>{if(!list.some(s=>s.id===id)&&map.get(id))list.push(map.get(id))});
+      const map=new Map(S.squads.map(s=>[s.id,s])),srv=new Map(sn.docs.map(x=>{const v=x.data();return[v.id||x.id,v]}));
+      if(sqFirst){sqFirst=false;needAll=false;
+        S.squads.forEach(q=>{if(q.sample)return;const o=srv.get(q.id);if(!o||(q.upd||0)>(o.upd||0))write(q)});}
+      const list=[...srv.entries()].map(([id,v])=>T[id]&&map.get(id)?map.get(id):JSON.parse(JSON.stringify(v)));
+      Object.keys(T).forEach(id=>{if(!srv.has(id)&&map.get(id))list.push(map.get(id))});
+      if(!list.length){status('ok');return}
       list.sort((a,b)=>(a.created||0)-(b.created||0));
-      S.squads=list;if(!list.some(s=>s.id===S.active))S.active=list[0].id;
-      needAll=false;saveLocal();status('ok');
+      S.squads=list;if(!list.some(s=>s.id===S.active))S.active=list[list.length-1].id;
+      saveLocal();status('ok');
       if(drag||$('#modal').innerHTML)return;
       if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||'')){later=true;renderPitch();return}
       render();
     },()=>status('err'));
     for(const k of ['ratings','notes','profiles','bets'])db.collection(k).onSnapshot(sn=>{
-      if(!sn.docs.length&&sn.metadata&&sn.metadata.fromCache)return;
-      if(!sn.docs.length){Object.values(S[k]).forEach(r=>{if(!/^r-/.test(r.id)||!S.squads.some(q=>q.sample&&r.m===q.id))db.doc(k+'/'+r.id).set(JSON.parse(JSON.stringify(r))).catch(()=>{})});return}
-      const m={};sn.docs.forEach(d=>{m[d.id]=JSON.parse(JSON.stringify(d.data()))});S[k]=m;saveLocal();
+      if(sn.metadata&&sn.metadata.fromCache&&!first[k])return;
+      const m={};sn.docs.forEach(d=>{m[d.id]=JSON.parse(JSON.stringify(d.data()))});
+      if(!first[k]){first[k]=true;Object.values(S[k]).forEach(r=>{if(isSeed(k,r))return;const o=m[r.id];if(!o||(r.upd||r.at||0)>(o.upd||o.at||0)){m[r.id]=r;db.doc(k+'/'+r.id).set(JSON.parse(JSON.stringify(r))).catch(()=>{})}})}
+      if(!sn.docs.length&&!Object.keys(m).length&&S.squads.some(q=>q.sample))return;
+      S[k]=m;saveLocal();
       if(drag||$('#modal').innerHTML)return;if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||'')){later=true;return}render();
     },()=>{});
     db.doc('forms/all').onSnapshot(sn=>{if(sn.exists){const l=(sn.data()||{}).list;if(Array.isArray(l)){S.presets=JSON.parse(JSON.stringify(l));saveLocal();if(!drag&&!$('#modal').innerHTML&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||''))render()}}},()=>{});
