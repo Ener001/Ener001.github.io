@@ -316,6 +316,14 @@ const forms=(s,ti)=>{const n=size(s,ti),l=[...(FL[n-1]||[auto(n-1)])],f=s.teams[
 const ek=n=>n+"'"+(n%10?['','e','ye','e','e','e','ya','ye','e','a'][n%10]:['','a','ye','a','a','ye','a','e','e','a'][n/10%10|0]);
 const fmtTxt=s=>{const a=size(s,0),b=size(s,1);return ek(a)+' '+b};
 const K='halisaha-kadro-v1';
+// Firebase ayarı: GitHub sürümünde herkesin aynı veriyi görmesi için. Bu değerler gizli değildir.
+const FB={apiKey:"AIzaSyCW-aBWES0Fj1GLl2Jlgufqltl9V-cp47E",authDomain:"halisaha-54813.firebaseapp.com",projectId:"halisaha-54813",storageBucket:"halisaha-54813.firebasestorage.app",messagingSenderId:"679380108157",appId:"1:679380108157:web:eda387eafb207af2c18214"};
+const fbOn=()=>!window.claude&&!!(FB&&FB.projectId);
+function loadJs(u){return new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=no;document.head.appendChild(e)})}
+async function fbInit(){
+  try{const v='10.12.2';await loadJs(`https://www.gstatic.com/firebasejs/${v}/firebase-app-compat.js`);await loadJs(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore-compat.js`);
+    if(!firebase.apps.length)firebase.initializeApp(FB);return firebase.firestore()}catch(e){status('err');return null}
+}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -584,12 +592,13 @@ async function addPhotos(files){
     try{
       if(assets){const c=await shrink(fl,1600),b=await new Promise(r=>c.toBlob(r,'image/jpeg',.84));const a=await assets.upload(b);
         if(!/^\/_blob\//.test(a.url)&&!okSrc('/_blob/'+a.id))throw new Error('url');s.photos.push({id:uid(),aid:a.id,src:'/_blob/'+a.id,cap:'',at:Date.now()})}
-      else{const c=await shrink(fl,1000);s.photos.push({id:uid(),src:c.toDataURL('image/jpeg',.72),cap:'',at:Date.now()})}
+      else if(fbOn()&&s.photos.length>=12){toast('Bu maça en fazla 12 fotoğraf eklenebilir');break}
+      else{const c=await shrink(fl,fbOn()?760:1000);s.photos.push({id:uid(),src:c.toDataURL('image/jpeg',fbOn()?.62:.72),cap:'',at:Date.now()})}
       n++;
     }catch(e){toast(e&&e.message&&!['img','url'].includes(e.message)?String(e.message):'Bir fotoğraf açılamadı')}
   }
   if(!n)return render();
-  if(!assets&&canStore&&!saveLocal()){s.photos.splice(-n,n);toast('Bu cihazın hafızası doldu, fotoğraf kaydedilemedi');return render()}
+  if(!assets&&!fbOn()&&canStore&&!saveLocal()){s.photos.splice(-n,n);toast('Bu cihazın hafızası doldu, fotoğraf kaydedilemedi');return render()}
   commit(s);toast(`${n} fotoğraf eklendi`);
 }
 function b64Blob(src){const [h,d]=src.split(','),bin=atob(d),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:h.slice(5,h.indexOf(';'))})}
@@ -604,7 +613,7 @@ function renderGallery(){
   const s=cur(),L=(s.photos||[]).filter(x=>okSrc(x.src));
   $('#gal').innerHTML=`<div class="evc"><div class="evh"><h2>Maç fotoğrafları${L.length?` · ${L.length}`:''}</h2><label class="b pri fbtn">+ Fotoğraf ekle<input type="file" accept="image/*" multiple id="gin" hidden></label></div>
   ${L.length?`<div class="gal">${L.map(x=>`<button class="gph" data-a="ph" data-id="${esc(x.id)}" aria-label="Fotoğrafı aç${x.cap?': '+esc(x.cap):''}"><img src="${esc(x.src)}" alt="" loading="lazy"></button>`).join('')}</div>`:'<p class="note" style="margin:0">Maç sonu fotoğraflarını buraya ekle. İlk fotoğraf geçmiş maçlar sayfasında maçın kapağı olur.</p>'}
-  <p class="note" style="margin:0">${assets?'Fotoğraflar yüklenir, sayfayı açan herkes görür.':'Fotoğraflar bu cihazda saklanır.'}</p></div>`;
+  <p class="note" style="margin:0">${assets||fbOn()?'Fotoğraflar kaydedilir, sayfayı açan herkes görür.':'Fotoğraflar bu cihazda saklanır.'}</p></div>`;
   $('#gin').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)addPhotos(fs)};
 }
 function photoBox(id){
@@ -744,8 +753,8 @@ function renderProfile(sl){
   $('#cmf').onsubmit=e=>{e.preventDefault();const f=e.target,by=f.by.value.trim(),tx=f.tx.value.trim();if(!by||!tx)return;setMe(by);put('notes',{id:uid(),who:sl,by,tx,at:Date.now()});render();toast('Yorum eklendi')};
   $('#v-list').querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>{drop('notes',b.dataset.dn);render();toast('Yorum silindi')});
   $('#pgin').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;const add=[];toast('Fotoğraflar hazırlanıyor…');
-    for(const fl of fs){try{if(assets){const c=await shrink(fl,1600),b=await new Promise(r=>c.toBlob(r,'image/jpeg',.84)),a=await assets.upload(b);if(okSrc('/_blob/'+a.id))add.push({id:uid(),aid:a.id,src:'/_blob/'+a.id})}else{const c=await shrink(fl,900);add.push({id:uid(),src:c.toDataURL('image/jpeg',.7)})}}catch(err){toast('Bir fotoğraf açılamadı')}}
-    if(!add.length)return;putProf(sl,{name,gal:[...(prof(sl).gal||[]),...add]});if(!assets&&canStore&&!saveLocal()){putProf(sl,{gal:(prof(sl).gal||[]).slice(0,-add.length)});return toast('Bu cihazın hafızası doldu')}
+    for(const fl of fs){try{if(assets){const c=await shrink(fl,1600),b=await new Promise(r=>c.toBlob(r,'image/jpeg',.84)),a=await assets.upload(b);if(okSrc('/_blob/'+a.id))add.push({id:uid(),aid:a.id,src:'/_blob/'+a.id})}else{if(fbOn()&&(prof(sl).gal||[]).length+add.length>=12){toast('Galeriye en fazla 12 fotoğraf');break}const c=await shrink(fl,fbOn()?760:900);add.push({id:uid(),src:c.toDataURL('image/jpeg',fbOn()?.62:.7)})}}catch(err){toast('Bir fotoğraf açılamadı')}}
+    if(!add.length)return;putProf(sl,{name,gal:[...(prof(sl).gal||[]),...add]});if(!assets&&!fbOn()&&canStore&&!saveLocal()){putProf(sl,{gal:(prof(sl).gal||[]).slice(0,-add.length)});return toast('Bu cihazın hafızası doldu')}
     render();toast(`${add.length} fotoğraf eklendi`)};
   $('#v-list').querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{
     const x=(prof(sl).gal||[]).find(g=>g.id===b.dataset.pg);if(!x)return;
@@ -1149,8 +1158,10 @@ route();
 (async()=>{try{if(window.claude&&window.claude.use){const a=await window.claude.use('assets');if(a){assets=a;if(view==='mac'&&!drag&&!$('#modal').innerHTML)renderGallery()}}}catch(e){}})();
 (async()=>{
   try{
-    if(!window.claude||!window.claude.use)return;
-    const d=await window.claude.use('db');if(!d)return;db=d;status('wait');
+    let d=null;
+    if(window.claude&&window.claude.use)d=await window.claude.use('db');
+    else if(FB&&FB.projectId){status('wait');d=await fbInit()}
+    if(!d)return;db=d;status('wait');
     const to=setTimeout(()=>status('local'),10000);
     db.collection('squads').onSnapshot(sn=>{
       clearTimeout(to);
