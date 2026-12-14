@@ -696,7 +696,7 @@ function career(sl){
     if(slug(p.name)!==sl)return;const E=evs(s).filter(e=>e.t===ti);
     const g=E.filter(e=>e.k==='goal'&&!e.own&&e.p===p.id).length,a=E.filter(e=>e.k==='goal'&&e.a===p.id).length,y=E.filter(e=>e.k==='yellow'&&e.p===p.id).length,r=E.filter(e=>e.k==='red'&&e.p===p.id).length;
     let res='';if(played(s)&&hasScore(s)){const sc=scoreOf(s).map(Number);res=sc[ti]>sc[1-ti]?'w':sc[ti]<sc[1-ti]?'l':'d'}
-    rows.push({s,t,ti,p,g,a,y,r,rt:avgR(s.id,p.id),n:rOf(s.id,p.id).length,pl:playedIn(s,ti,p),done:played(s),res,mvp:played(s)&&mvp(s)===p.id});
+    const nR=rOf(s.id,p.id).length;rows.push({s,t,ti,p,g,a,y,r,rt:avgR(s.id,p.id),n:nR,pl:playedIn(s,ti,p)||nR>0,done:played(s),res,mvp:played(s)&&mvp(s)===p.id});
   })));
   return rows.sort((a,b)=>((b.s.date||'9999')+(b.s.time||'')).localeCompare((a.s.date||'9999')+(a.s.time||'')));
 }
@@ -704,7 +704,7 @@ function allPlayers(){
   const M=new Map();
   S.squads.forEach(s=>s.teams.forEach(t=>t.players.forEach(p=>{const k=slug(p.name);if(!M.has(k))M.set(k,{sl:k,name:p.name,p,t,s});const o=M.get(k);if((s.date||'')>=(o.s.date||'')){o.name=p.name;o.p=p;o.t=t;o.s=s}})));
   Object.values(S.profiles).forEach(pr=>{if(!M.has(pr.id)&&pr.name)M.set(pr.id,{sl:pr.id,name:pr.name,p:{name:pr.name},t:{color:'#8a8f96',name:''},s:{}})});
-  return [...M.values()].map(o=>{const c=career(o.sl).filter(r=>r.done&&r.pl),rs=c.filter(r=>r.rt!=null);
+  return [...M.values()].map(o=>{const all=career(o.sl),c=all.filter(r=>r.done&&r.pl),rs=all.filter(r=>r.rt!=null);
     return{...o,mp:c.length,g:c.reduce((a,r)=>a+r.g,0),a:c.reduce((a,r)=>a+r.a,0),avg:rs.length?rs.reduce((a,r)=>a+r.rt,0)/rs.length:null}});
 }
 let pq='';
@@ -723,7 +723,7 @@ function renderProfile(sl){
   if(!C.length&&!pr.name){$('#v-list').innerHTML='<div class="emp" style="margin-top:20px">Bu oyuncu bulunamadı. <a href="#oyuncular">Oyunculara dön</a></div>';return}
   const last=C.find(r=>r.done)||C[0],name=last?last.p.name:pr.name,col=last?last.t.color:'#2b6cff';
   const ph=okSrc(pr.ph)?pr.ph:last&&okSrc(last.p.ph)?last.p.ph:'';
-  const P=C.filter(r=>r.done&&r.pl),rs=P.filter(r=>r.rt!=null),avg=rs.length?rs.reduce((a,r)=>a+r.rt,0)/rs.length:null;
+  const P=C.filter(r=>r.done&&r.pl),rs=C.filter(r=>r.rt!=null),avg=rs.length?rs.reduce((a,r)=>a+r.rt,0)/rs.length:null;
   const sum=k=>P.reduce((a,r)=>a+r[k],0),W=P.filter(r=>r.res==='w').length,dec=P.filter(r=>r.res).length;
   const teams=[...new Set(C.map(r=>r.t.name))],posC={};C.forEach(r=>posC[r.p.pos]=(posC[r.p.pos]||0)+1);const pos=Object.entries(posC).sort((a,b)=>b[1]-a[1])[0];
   const notes=Object.values(S.notes).filter(n=>n.who===sl).sort((a,b)=>b.at-a.at);
