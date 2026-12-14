@@ -139,7 +139,8 @@ li.sel{background:color-mix(in srgb,var(--yel) 30%,transparent)}
 .sm{padding:0 10px;font-size:14px}
 .ic{width:44px;padding:0;flex:none;font-size:18px}
 .bench .nm{font-weight:400}
-form.add{display:grid;grid-template-columns:minmax(0,1fr) 64px 86px auto;gap:6px;margin-top:12px}
+form.add{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:8px;margin-top:14px}
+form.add [name=nm]{grid-column:1/-1}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:20}
 .box{background:var(--card);color:var(--ink);border-radius:12px;padding:18px;width:min(440px,100%);display:grid;gap:10px;max-height:90vh;overflow:auto}
 .box h2{font:700 28px/1.05 'Barlow Condensed',sans-serif;margin:0}
@@ -147,12 +148,36 @@ form.add{display:grid;grid-template-columns:minmax(0,1fr) 64px 86px auto;gap:6px
 .box .ck{display:flex;gap:8px;align-items:center;font-size:16px;color:var(--ink);min-height:44px}
 .box .ck input{width:22px;height:22px;min-height:0}
 .box .row{display:flex;flex-wrap:wrap;gap:8px}
+.dot.ph{position:relative;padding:0;overflow:visible;background:var(--c)}
+.dot.ph img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.nb{position:absolute;right:-6px;bottom:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--c);color:#fff;font:700 13px/16px 'Barlow Condensed',sans-serif;border:1px solid #fff;padding:0 3px;text-align:center}
+.no.ph{padding:0;overflow:hidden}.no.ph img{width:100%;height:100%;object-fit:cover}
+.avr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.av{width:72px;height:72px;border-radius:50%;background:var(--c,#888);display:grid;place-items:center;overflow:hidden;color:#fff;font:700 30px 'Barlow Condensed',sans-serif;flex:none}
+.av img{width:100%;height:100%;object-fit:cover}
+.fbtn{display:inline-flex;align-items:center;cursor:pointer}
+.fbtn:focus-within{outline:3px solid var(--yel);outline-offset:2px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,180px),1fr));gap:8px}
+.gph{padding:0;border:0;border-radius:10px;overflow:hidden;cursor:pointer;aspect-ratio:4/3;background:var(--line)}
+.gph img{width:100%;height:100%;object-fit:cover;display:block}
+.lb{width:min(900px,100%)}
+.lb img{width:100%;max-height:70vh;object-fit:contain;border-radius:8px;background:#000}
+.cov{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;display:block}
+.plc{position:relative}
+.plist{position:absolute;z-index:15;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.plist button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:8px;min-height:44px;cursor:pointer;color:var(--ink);font-size:14px;line-height:1.3}
+.plist button:hover,.plist button:focus{background:var(--line)}
+.plist small{display:block;color:var(--mut);font-size:13px}
+.mapl{font-size:13px;display:flex;gap:12px;flex-wrap:wrap;margin-top:2px}
+.mapl a{color:var(--ink);font-weight:600}
+.plc:has(.mapf){grid-column:1/-1}
+.mapf{width:100%;height:220px;border:0;border-radius:10px;display:block}
 .box textarea{width:100%;min-height:220px;font:14px/1.5 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:10px}
 .danger{color:#c62828}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;padding:8px 8px 8px 16px;border-radius:10px;display:none;gap:10px;align-items:center;z-index:30;max-width:calc(100% - 32px);box-shadow:0 6px 20px rgba(0,0,0,.3)}
 #toast.on{display:flex}
 #toast .b{background:var(--yel);color:#111;border-color:var(--yel)}
-@media(max-width:420px){form.add{grid-template-columns:minmax(0,1fr) 64px}.top select{max-width:150px}}
+@media(max-width:420px){.top select{max-width:150px}}
 @media(prefers-reduced-motion:no-preference){.dot{transition:transform .12s}}
 </style></head><body>
 <header class="top"><div class="wrap">
@@ -172,7 +197,7 @@ form.add{display:grid;grid-template-columns:minmax(0,1fr) 64px 86px auto;gap:6px
   <label>Maç adı<input id="sqname" maxlength="40"></label>
   <label>Tarih<input id="date" type="date"></label>
   <label>Saat<input id="time" type="time"></label>
-  <label>Saha<input id="place" maxlength="40" placeholder="Saha adı"></label>
+  <div class="lab plc"><label for="place">Saha</label><input id="place" maxlength="60" placeholder="Saha adı yaz, haritadan seç" autocomplete="off" list="places"><datalist id="places"></datalist><ul class="plist" id="plist" hidden></ul><div class="mapl" id="mapl"></div></div>
   <label>Hakem<input id="ref" maxlength="40" placeholder="Hakem adı"></label>
   <div class="lab">Maç (kişi sayısı)<div class="step"><button class="b ic" data-a="fsz" data-d="-1" aria-label="Bir kişi azalt">−</button><output id="fmt"></output><button class="b ic" data-a="fsz" data-d="1" aria-label="Bir kişi artır">+</button></div></div>
   <div class="lab">Skor<div class="step"><input id="sa" class="scin" type="number" min="0" max="99" inputmode="numeric" aria-label="1. takımın golü"><span>–</span><input id="sb" class="scin" type="number" min="0" max="99" inputmode="numeric" aria-label="2. takımın golü"></div></div>
@@ -201,6 +226,7 @@ form.add{display:grid;grid-template-columns:minmax(0,1fr) 64px 86px auto;gap:6px
   <section class="roster" id="r1" aria-label="2. takım"></section>
 </main>
 <section class="wrap ev" id="ev"></section>
+<section class="wrap ev" id="gal"></section>
 </div>
 <section id="v-list" class="wrap" hidden></section>
 <div id="modal"></div>
@@ -287,7 +313,7 @@ function samplePast(){
   return s;
 }
 function blank(c){const a=c?size(c,0):7,b=c?size(c,1):7,n=i=>c?c.teams[i].name:'Takım '+(i+1),k=i=>c?c.teams[i].color:['#ff5a1f','#2b6cff'][i];
-  return{id:uid(),name:'Yeni maç',format:a,date:'',time:c?c.time||'':'',place:c?c.place||'':'',ref:'',events:[],fans:[],created:Date.now(),teams:[{name:n(0),color:k(0),coach:c?c.teams[0].coach||'':'',size:a,form:defForm(a),players:[]},{name:n(1),color:k(1),coach:c?c.teams[1].coach||'':'',size:b,form:defForm(b),players:[]}]}}
+  return{id:uid(),name:'Yeni maç',format:a,date:'',time:c?c.time||'':'',place:c?c.place||'':'',ref:'',events:[],fans:[],photos:[],loc:c?c.loc||null:null,mapUrl:c?c.mapUrl||'':'',created:Date.now(),teams:[{name:n(0),color:k(0),coach:c?c.teams[0].coach||'':'',size:a,form:defForm(a),players:[]},{name:n(1),color:k(1),coach:c?c.teams[1].coach||'':'',size:b,form:defForm(b),players:[]}]}}
 
 let S=null;
 try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
@@ -297,7 +323,7 @@ let H=[],swap=null,drag=null,db=null,needAll=false;const T={};
 const cur=()=>S.squads.find(s=>s.id===S.active)||S.squads[0];
 const P=(t,id)=>cur().teams[t].players.find(p=>p.id===id);
 const snap=()=>{H.push(JSON.stringify(S));if(H.length>80)H.shift()};
-function saveLocal(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function saveLocal(){try{localStorage.setItem(K,JSON.stringify(S));return true}catch(e){return false}}
 function status(k){$('#st').textContent={ok:'Kaydedildi · sayfayı açan herkes aynı kadroyu görür',local:'Bu tarayıcıda kaydediliyor',wait:'Bağlanıyor…',err:'Kaydedilemedi, bu tarayıcıda duruyor'}[k]}
 function write(sq){
   if(!db)return;clearTimeout(T[sq.id]);
@@ -320,7 +346,7 @@ function render(){
   $('#cu').textContent=S.squads.filter(s=>!isPast(s)).length;$('#cp').textContent=S.squads.filter(isPast).length;
   if(view==='istatistik'){renderStats();return}
   if(view!=='mac'){renderList();return}
-  renderBar();renderPitch();renderRoster(0);renderRoster(1);renderBanner();renderEvents();
+  renderBar();renderPitch();renderRoster(0);renderRoster(1);renderBanner();renderEvents();renderGallery();renderPlace();
 }
 function route(){
   const h=location.hash.slice(1);view=['yaklasan','gecmis','istatistik'].includes(h)?h:'mac';
@@ -333,10 +359,11 @@ function card(s){
   const [A,B]=s.teams,past=isPast(s),r=played(s)?result(s):'';
   const mid=hasScore(s)?`<span class="sc">${esc(scoreOf(s)[0])} – ${esc(scoreOf(s)[1])}</span>`:`<span class="sc no">${past?'skor yok':'vs'}</span>`;
   const on=i=>s.teams[i].players.filter(p=>p.on).length;
-  return `<article class="mc"><div class="md"><span>${esc(fdate(s))}${s.time?' · '+esc(s.time):''}</span>${r?`<span class="res ${r}">${esc(A.name)} ${r==='w'?'kazandı':r==='l'?'kaybetti':'berabere'}</span>`:''}</div>
+  const cov=(s.photos||[]).find(x=>okSrc(x.src));
+  return `<article class="mc">${cov?`<img class="cov" src="${esc(cov.src)}" alt="" loading="lazy">`:''}<div class="md"><span>${esc(fdate(s))}${s.time?' · '+esc(s.time):''}</span>${r?`<span class="res ${r}">${esc(A.name)} ${r==='w'?'kazandı':r==='l'?'kaybetti':'berabere'}</span>`:''}</div>
   <div class="vs"><span style="--c:${esc(A.color)}"><i></i>${esc(A.name)}</span>${mid}<span style="--c:${esc(B.color)}">${esc(B.name)}<i></i></span></div>
   ${past?'':`<div class="md"><span>Form ${formHtml(A.name,s)}</span><span>${formHtml(B.name,s)}</span></div>`}
-  <div class="md"><span>${esc(s.name)}${s.place?' · '+esc(s.place):''}</span><span>${esc(fmtTxt(s))} · kadro ${on(0)}/${size(s,0)} – ${on(1)}/${size(s,1)}</span></div>
+  <div class="md"><span>${esc(s.name)}${s.place?' · '+esc(s.place):''}${dirUrl(s)?` · <a href="${esc(dirUrl(s))}" target="_blank" rel="noopener">Yol tarifi</a>`:''}</span><span>${esc(fmtTxt(s))} · kadro ${on(0)}/${size(s,0)} – ${on(1)}/${size(s,1)}</span></div>
   <div class="row"><button class="b pri" data-a="open" data-id="${esc(s.id)}">Kadroyu aç</button>${past&&!goals(s)?`<button class="b" data-a="score" data-id="${esc(s.id)}">${hasScore(s)?'Skoru düzenle':'Skor gir'}</button>`:''}</div></article>`;
 }
 function renderList(){
@@ -372,7 +399,7 @@ function renderPitch(){
   $('#s0').textContent=s.teams[0].name;$('#s1').textContent=s.teams[1].name;
   const bd=p=>{let h='';const E=evs(s);const g=E.filter(e=>e.k==='goal'&&!e.own&&e.p===p.id).length;for(let i=0;i<Math.min(g,3);i++)h+='<i class="gl"></i>';
     if(E.some(e=>e.k==='yellow'&&e.p===p.id))h+='<i class="cd"></i>';if(E.some(e=>e.k==='red'&&e.p===p.id))h+='<i class="cd r"></i>';return h?`<span class="bd">${h}</span>`:''};
-  const tok=(p,t,ti,b)=>`<button class="tok${p.pos==='KL'?' gk':''}${swap&&swap.t===ti&&!b?' tgt':''}" data-t="${ti}" data-p="${esc(p.id)}" style="${b?'':`left:${p.x*100}%;top:${p.y*100}%;`}--c:${esc(t.color)}" aria-label="${esc(p.name)}, ${PN[p.pos]}, ${esc(t.name)}${b?', yedek':''}"><span class="dot">${esc(p.no??'')}</span>${bd(p)}<span class="lbl">${esc(p.name)}${p.cap?' (K)':''}</span></button>`;
+  const tok=(p,t,ti,b)=>`<button class="tok${p.pos==='KL'?' gk':''}${swap&&swap.t===ti&&!b?' tgt':''}" data-t="${ti}" data-p="${esc(p.id)}" style="${b?'':`left:${p.x*100}%;top:${p.y*100}%;`}--c:${esc(t.color)}" aria-label="${esc(p.name)}, ${PN[p.pos]}, ${esc(t.name)}${b?', yedek':''}">${dotHtml(p)}${bd(p)}<span class="lbl">${esc(p.name)}${p.cap?' (K)':''}</span></button>`;
   $('#tokens').innerHTML=s.teams.map((t,ti)=>t.players.filter(p=>p.on).map(p=>tok(p,t,ti,0)).join('')).join('');
   s.teams.forEach((t,ti)=>{const el=$('#b'+ti),bn=t.players.filter(p=>!p.on&&!p.st);el.style.setProperty('--c',t.color);
     el.innerHTML=`<h4>${esc(t.name)}<small>yedek kulübesi</small></h4>${bn.map(p=>tok(p,t,ti,1)).join('')||'<p>Kulübe boş</p>'}`});
@@ -384,7 +411,7 @@ function row(ti,p){
   if(swap&&swap.t===ti&&p.on)btn=`<button class="b sm" data-a="sw" data-t="${ti}" data-p="${esc(p.id)}">Çıkar</button>`;
   else if(p.st)btn=`<span class="stc ${p.st}">${ST[p.st]}</span><button class="b sm" data-a="ready" data-t="${ti}" data-p="${esc(p.id)}">Hazır</button>`;
   else btn=`<button class="b sm" data-a="tog" data-t="${ti}" data-p="${esc(p.id)}">${p.on?'Yedeğe':'Sahaya'}</button>`;
-  return `<li class="${swap&&swap.p===p.id?'sel':''}"><b class="no">${esc(p.no??'')}</b><span class="nm">${esc(p.name)}${p.cap?'<i>K</i>':''}</span><span class="pos" title="${PN[p.pos]}">${p.pos}</span>${btn}<button class="b ic" data-a="edit" data-t="${ti}" data-p="${esc(p.id)}" aria-label="${esc(p.name)} düzenle">✎</button><button class="b ic" data-a="del" data-t="${ti}" data-p="${esc(p.id)}" aria-label="${esc(p.name)} sil">×</button></li>`;
+  return `<li class="${swap&&swap.p===p.id?'sel':''}">${okSrc(p.ph)?`<b class="no ph"><img src="${esc(p.ph)}" alt=""></b>`:`<b class="no">${esc(p.no??'')}</b>`}<span class="nm">${okSrc(p.ph)&&p.no!==''&&p.no!=null?`<span class="pos">${esc(p.no)}</span> `:''}${esc(p.name)}${p.cap?'<i>K</i>':''}</span><span class="pos" title="${PN[p.pos]}">${p.pos}</span>${btn}<button class="b ic" data-a="edit" data-t="${ti}" data-p="${esc(p.id)}" aria-label="${esc(p.name)} düzenle">✎</button><button class="b ic" data-a="del" data-t="${ti}" data-p="${esc(p.id)}" aria-label="${esc(p.name)} sil">×</button></li>`;
 }
 function renderRoster(ti){
   const s=cur(),t=s.teams[ti],on=t.players.filter(p=>p.on).sort((a,b)=>ord(a)-ord(b)),bn=t.players.filter(p=>!p.on&&!p.st).sort((a,b)=>ord(a)-ord(b)),out=t.players.filter(p=>p.st);
@@ -421,6 +448,7 @@ function del(ti,id){
 function openEdit(ti,id){
   const s=cur(),p=P(ti,id);if(!p)return;const other=s.teams[1-ti].name;
   $('#modal').innerHTML=`<div class="ov"><form class="box" id="ef"><h2>Oyuncuyu düzenle</h2>
+  <div class="avr" style="--c:${esc(s.teams[ti].color)}"><span class="av" id="avp">${okSrc(p.ph)?`<img src="${esc(p.ph)}" alt="">`:esc((p.name[0]||'?').toLocaleUpperCase('tr'))}</span><label class="b sm fbtn">Profil fotoğrafı seç<input type="file" accept="image/*" id="phin" hidden></label><button type="button" class="b sm" id="phrm" ${p.ph?'':'hidden'}>Kaldır</button></div>
   <label>Ad<input name="nm" required maxlength="24" value="${esc(p.name)}"></label>
   <label>Forma no<input name="no" type="number" min="0" max="99" value="${esc(p.no??'')}"></label>
   <label>Mevki<select name="pos">${POS.map(q=>`<option value="${q}" ${q===p.pos?'selected':''}>${PN[q]}</option>`).join('')}</select></label>
@@ -428,9 +456,14 @@ function openEdit(ti,id){
   <label class="ck"><input type="checkbox" name="cap" ${p.cap?'checked':''}> Kaptan</label>
   <div class="row"><button class="b pri">Kaydet</button><button type="button" class="b" data-a="mclose">Vazgeç</button></div>
   <div class="row"><button type="button" class="b" data-a="move">${esc(other)} takımına geçir</button><button type="button" class="b danger" data-a="mdel">Sil</button></div></form></div>`;
-  const f=$('#ef');f.querySelector('input').focus();
+  const f=$('#ef');f.nm.focus();let ph=p.ph||'';
+  $('#phin').onchange=async ev=>{const fl=ev.target.files[0];if(!fl)return;try{ph=await avatar(fl);$('#avp').innerHTML=`<img src="${esc(ph)}" alt="">`;$('#phrm').hidden=false}catch(e){toast('Bu fotoğraf açılamadı, başka bir tane dene')}};
+  $('#phrm').onclick=()=>{ph='';$('#avp').textContent=(p.name[0]||'?').toLocaleUpperCase('tr');$('#phrm').hidden=true};
   f.onsubmit=e=>{e.preventDefault();snap();const d=new FormData(f);p.name=d.get('nm').trim()||p.name;p.no=d.get('no')===''?'':+d.get('no');
-    p.pos=d.get('pos');p.st=d.get('st');if(p.st)p.on=false;const cap=!!d.get('cap');if(cap)s.teams[ti].players.forEach(x=>x.cap=false);p.cap=cap;close();commit()};
+    p.pos=d.get('pos');p.st=d.get('st');if(p.st)p.on=false;const cap=!!d.get('cap');if(cap)s.teams[ti].players.forEach(x=>x.cap=false);p.cap=cap;
+    if(ph!==(p.ph||'')){p.ph=ph;const tk=tkey(s.teams[ti].name),pk=tkey(p.name);
+      S.squads.forEach(q=>{if(q===s)return;let ch=false;q.teams.forEach(t=>{if(tkey(t.name)===tk)t.players.forEach(x=>{if(tkey(x.name)===pk){x.ph=ph;ch=true}})});if(ch)save(q)})}
+    close();commit()};
   f.querySelector('[data-a=move]').onclick=()=>{snap();const t=s.teams[ti];t.players=t.players.filter(x=>x.id!==id);p.on=false;p.cap=false;s.teams[1-ti].players.push(p);if(swap)swap=null;close();commit();toast(`${p.name} → ${other}`,true)};
   f.querySelector('[data-a=mdel]').onclick=()=>{close();del(ti,id)};
   f.querySelector('[data-a=mclose]').onclick=close;
@@ -448,6 +481,91 @@ function customForm(ti){
   f.onsubmit=e=>{e.preventDefault();const v=f.f.value.replace(/\s/g,'').replace(/[.,/]/g,'-');
     if(!okForm(v,n)){$('#cfe').textContent=`Sayıların toplamı ${n-1} olmalı (ör. ${defForm(n)})`;return}
     snap();t.form=v;arrange(s,ti);close();commit()};
+}
+const okSrc=v=>typeof v==='string'&&(/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v)||/^\/_blob\/[A-Za-z0-9_.-]+$/.test(v));
+const dotHtml=p=>okSrc(p.ph)?`<span class="dot ph"><img src="${esc(p.ph)}" alt="">${p.no!==''&&p.no!=null?`<b class="nb">${esc(p.no)}</b>`:''}</span>`:`<span class="dot">${esc(p.no??'')}</span>`;
+const mapLink=v=>/^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.[a-z.]+\/maps|maps\.google\.[a-z.]+)\S*$/i.test(v||'');
+const dirUrl=s=>s.loc&&isFinite(s.loc.lat)?`https://www.google.com/maps/dir/?api=1&destination=${+s.loc.lat},${+s.loc.lon}`:mapLink(s.mapUrl)?s.mapUrl:s.place?`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.place)}`:'';
+let assets=null;
+const canStore=(()=>{try{localStorage.setItem('_hs','1');localStorage.removeItem('_hs');return true}catch(e){return false}})();
+function loadImg(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);ok(i)};i.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'))};i.src=u})}
+async function avatar(file){
+  const i=await loadImg(file),m=Math.min(i.naturalWidth,i.naturalHeight),c=document.createElement('canvas');c.width=c.height=112;
+  c.getContext('2d').drawImage(i,(i.naturalWidth-m)/2,(i.naturalHeight-m)/2,m,m,0,0,112,112);return c.toDataURL('image/jpeg',.78);
+}
+async function shrink(file,max){
+  const i=await loadImg(file),k=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');
+  c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c;
+}
+async function addPhotos(files){
+  const s=cur();let n=0;s.photos=s.photos||[];
+  toast(`${files.length} fotoğraf hazırlanıyor…`);
+  for(const fl of files){
+    try{
+      if(assets){const c=await shrink(fl,1600),b=await new Promise(r=>c.toBlob(r,'image/jpeg',.84));const a=await assets.upload(b);
+        if(!/^\/_blob\//.test(a.url)&&!okSrc('/_blob/'+a.id))throw new Error('url');s.photos.push({id:uid(),aid:a.id,src:'/_blob/'+a.id,cap:'',at:Date.now()})}
+      else{const c=await shrink(fl,1000);s.photos.push({id:uid(),src:c.toDataURL('image/jpeg',.72),cap:'',at:Date.now()})}
+      n++;
+    }catch(e){toast(e&&e.message&&!['img','url'].includes(e.message)?String(e.message):'Bir fotoğraf açılamadı')}
+  }
+  if(!n)return render();
+  if(!assets&&canStore&&!saveLocal()){s.photos.splice(-n,n);toast('Bu cihazın hafızası doldu, fotoğraf kaydedilemedi');return render()}
+  commit(s);toast(`${n} fotoğraf eklendi`);
+}
+function b64Blob(src){const [h,d]=src.split(','),bin=atob(d),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:h.slice(5,h.indexOf(';'))})}
+async function sharePhoto(ph,s){
+  try{const b=ph.src.startsWith('data:')?b64Blob(ph.src):await (await fetch(ph.src)).blob();
+    const f=new File([b],(s.name||'mac').replace(/[^\wÀ-ɏ-]+/g,'-')+'.jpg',{type:b.type||'image/jpeg'});
+    if(!(navigator.canShare&&navigator.canShare({files:[f]})))throw new Error('no');
+    await navigator.share({files:[f],title:s.name,text:[s.name,hasScore(s)?`${s.teams[0].name} ${scoreOf(s)[0]}–${scoreOf(s)[1]} ${s.teams[1].name}`:'',ph.cap].filter(Boolean).join(' · ')});
+  }catch(e){if(e&&e.name==='AbortError')return;toast('Paylaşma burada açık değil. Fotoğrafa basılı tutup kaydedebilir, sonra WhatsApp\'tan gönderebilirsin.')}
+}
+function renderGallery(){
+  const s=cur(),L=(s.photos||[]).filter(x=>okSrc(x.src));
+  $('#gal').innerHTML=`<div class="evc"><div class="evh"><h2>Maç fotoğrafları${L.length?` · ${L.length}`:''}</h2><label class="b pri fbtn">+ Fotoğraf ekle<input type="file" accept="image/*" multiple id="gin" hidden></label></div>
+  ${L.length?`<div class="gal">${L.map(x=>`<button class="gph" data-a="ph" data-id="${esc(x.id)}" aria-label="Fotoğrafı aç${x.cap?': '+esc(x.cap):''}"><img src="${esc(x.src)}" alt="" loading="lazy"></button>`).join('')}</div>`:'<p class="note" style="margin:0">Maç sonu fotoğraflarını buraya ekle. İlk fotoğraf geçmiş maçlar sayfasında maçın kapağı olur.</p>'}
+  <p class="note" style="margin:0">${assets?'Fotoğraflar yüklenir, sayfayı açan herkes görür.':'Fotoğraflar bu cihazda saklanır.'}</p></div>`;
+  $('#gin').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)addPhotos(fs)};
+}
+function photoBox(id){
+  const s=cur(),L=(s.photos||[]).filter(x=>okSrc(x.src)),i=L.findIndex(x=>x.id===id),ph=L[i];if(!ph)return;
+  $('#modal').innerHTML=`<div class="ov"><div class="box lb"><img src="${esc(ph.src)}" alt="${esc(ph.cap||'Maç fotoğrafı')}">
+  <label>Açıklama<input id="pcap" maxlength="120" value="${esc(ph.cap||'')}" placeholder="Örn. Maç sonu takım fotoğrafı"></label>
+  <div class="row"><button class="b pri" id="psh">Paylaş</button>${L.length>1?'<button class="b" id="ppv" aria-label="Önceki fotoğraf">‹ Önceki</button><button class="b" id="pnx" aria-label="Sonraki fotoğraf">Sonraki ›</button>':''}<button class="b danger" id="pdl">Sil</button><button class="b" data-a="mclose">Kapat</button></div></div></div>`;
+  const sv=()=>{const v=$('#pcap').value.trim();if(v!==(ph.cap||'')){snap();ph.cap=v;save(s)}};
+  $('#pcap').onchange=sv;
+  $('#psh').onclick=()=>{sv();sharePhoto(ph,s)};
+  if(L.length>1){$('#ppv').onclick=()=>{sv();photoBox(L[(i-1+L.length)%L.length].id)};$('#pnx').onclick=()=>{sv();photoBox(L[(i+1)%L.length].id)}}
+  $('#pdl').onclick=()=>{snap();s.photos=s.photos.filter(x=>x.id!==ph.id);if(ph.aid&&assets)assets.delete(ph.aid).catch(()=>{});close();commit();toast('Fotoğraf silindi')};
+  $('[data-a=mclose]').onclick=()=>{sv();close()};
+  $('.ov').onclick=e=>{if(e.target.classList.contains('ov')){sv();close()}};
+}
+let geoOff=false,geoT=0,geoQ='';
+function renderPlace(){
+  const s=cur(),u=dirUrl(s),pl=[...new Set(S.squads.map(q=>q.place).filter(Boolean))];
+  $('#places').innerHTML=pl.map(x=>`<option value="${esc(x)}">`).join('');
+  const show=s.loc&&isFinite(s.loc.lat)&&!window.claude;
+  $('#mapl').innerHTML=(u?`<a href="${esc(u)}" target="_blank" rel="noopener">${s.loc||s.mapUrl?'Yol tarifi':'Haritada ara'}</a>`:'')+
+    `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((s.place||'halı saha')+' halı saha')}" target="_blank" rel="noopener">Google Maps'te bul</a>`+
+    (s.loc?'<span>· konum seçildi</span>':s.mapUrl?'<span>· konum linki kayıtlı</span>':'<span>· Maps linkini buraya yapıştırabilirsin</span>')+
+    (show?`<iframe class="mapf" title="Saha haritası" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=${+s.loc.lon-.006},${+s.loc.lat-.004},${+s.loc.lon+.006},${+s.loc.lat+.004}&layer=mapnik&marker=${+s.loc.lat},${+s.loc.lon}"></iframe>`:'');
+}
+function geoSearch(q){
+  clearTimeout(geoT);const ul=$('#plist');
+  if(geoOff||q.length<3||mapLink(q)){ul.hidden=true;return}
+  geoT=setTimeout(async()=>{
+    geoQ=q;
+    try{
+      const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=tr&countrycodes=tr&q='+encodeURIComponent(q));
+      if(!r.ok)throw new Error('http');const d=await r.json();if(geoQ!==q||document.activeElement!==$('#place'))return;
+      if(!Array.isArray(d)||!d.length){ul.hidden=true;return}
+      ul.innerHTML=d.map((x,i)=>{const nm=String(x.name||String(x.display_name||'').split(',')[0]);return `<li><button type="button" data-g="${i}">${esc(nm)}<small>${esc(String(x.display_name||''))}</small></button></li>`}).join('');
+      ul.hidden=false;
+      ul.querySelectorAll('[data-g]').forEach(b=>b.onmousedown=b.onclick=ev=>{ev.preventDefault();const x=d[+b.dataset.g];const s=cur();snap();
+        s.place=String(x.name||String(x.display_name||'').split(',')[0]).slice(0,60);s.loc={lat:+x.lat,lon:+x.lon,addr:String(x.display_name||'').slice(0,200)};s.mapUrl='';
+        ul.hidden=true;$('#place').value=s.place;$('#place').blur();commit();toast('Saha haritadan seçildi')});
+    }catch(e){geoOff=true;ul.hidden=true}
+  },500);
 }
 function formOpts(s,ti){
   const t=s.teams[ti],n=size(s,ti),o=[];
@@ -594,6 +712,7 @@ document.addEventListener('click',e=>{
   else if(a==='ready'){const p=P(ti,id);if(p){snap();p.st='';commit()}}
   else if(a==='savef')saveForm(ti);
   else if(a==='addfan')fanBox();
+  else if(a==='ph')photoBox(b.dataset.id);
   else if(a==='fan')fanBox(b.dataset.id);
   else if(a==='addev')evBox({k:b.dataset.k});
   else if(a==='edev'){const e=evs(cur()).find(x=>x.id===b.dataset.id);if(e)evBox({...e})}
@@ -620,11 +739,13 @@ document.addEventListener('change',e=>{
   else if(el.classList.contains('tcol')){snap();s.teams[ti].color=el.value;commit()}
   else if(el.classList.contains('tform')){if(el.value==='_'){el.value=s.teams[ti].form;customForm(ti);return}if(el.value==='+'){el.value=s.teams[ti].form;saveForm(ti);return}snap();s.teams[ti].form=el.value;arrange(s,ti);commit()}
   else if(el.id==='sqname'){snap();s.name=el.value.trim()||'Adsız kadro';commit()}
-  else if(el.id==='date'||el.id==='time'||el.id==='place'||el.id==='ref'){snap();s[el.id]=el.value.trim();commit()}
+  else if(el.id==='place'){const v=el.value.trim();if(mapLink(v)){snap();s.mapUrl=v;el.value=s.place||'';commit();toast('Google Maps konumu kaydedildi');return}
+    if(v===s.place)return;snap();s.place=v;const o=S.squads.find(q=>q!==s&&q.place===v&&(q.loc||q.mapUrl));s.loc=o?o.loc||null:null;s.mapUrl=o?o.mapUrl||'':'';commit()}
+  else if(el.id==='date'||el.id==='time'||el.id==='ref'){snap();s[el.id]=el.value.trim();commit()}
   else if(el.id==='sa'||el.id==='sb'){if(goals(s))return;snap();const sc=s.score||['',''];sc[el.id==='sa'?0:1]=el.value;s.score=sc;commit()}
   else if(el.id==='sq'){S.active=el.value;swap=null;saveLocal();render()}
 });
-$('#dupsq').onclick=()=>{snap();const s=JSON.parse(JSON.stringify(cur()));s.id=uid();s.name=(s.name||'Maç')+' (kopya)';s.date='';delete s.score;s.events=[];s.created=Date.now();s.teams.forEach(t=>t.players.forEach(p=>p.id=uid()));S.squads.push(s);S.active=s.id;swap=null;commit(s);toast('Aynı kadroyla yeni maç açıldı — tarihini seç',true);$('#date').focus()};
+$('#dupsq').onclick=()=>{snap();const s=JSON.parse(JSON.stringify(cur()));s.id=uid();s.name=(s.name||'Maç')+' (kopya)';s.date='';delete s.score;s.events=[];s.photos=[];s.created=Date.now();s.teams.forEach(t=>t.players.forEach(p=>p.id=uid()));S.squads.push(s);S.active=s.id;swap=null;commit(s);toast('Aynı kadroyla yeni maç açıldı — tarihini seç',true);$('#date').focus()};
 $('#delsq').onclick=()=>{
   if(S.squads.length<2)return toast('En az bir maç kalmalı');
   snap();const s=cur();S.squads=S.squads.filter(q=>q.id!==s.id);S.active=S.squads[0].id;swap=null;removeRemote(s.id);saveLocal();render();toast(`"${s.name}" silindi`,true);
@@ -686,10 +807,14 @@ stad.addEventListener('keydown',e=>{
 });
 
 let later=false;
+$('#place').addEventListener('input',e=>geoSearch(e.target.value.trim()));
+$('#place').addEventListener('blur',()=>setTimeout(()=>{$('#plist').hidden=true},200));
+$('#place').addEventListener('keydown',e=>{if(e.key==='Escape')$('#plist').hidden=true});
 window.addEventListener('hashchange',route);
 document.addEventListener('focusout',()=>setTimeout(()=>{if(later&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||'')&&!drag&&!$('#modal').innerHTML){later=false;render()}},50));
 route();
 
+(async()=>{try{if(window.claude&&window.claude.use){const a=await window.claude.use('assets');if(a){assets=a;if(view==='mac'&&!drag&&!$('#modal').innerHTML)renderGallery()}}}catch(e){}})();
 (async()=>{
   try{
     if(!window.claude||!window.claude.use)return;
