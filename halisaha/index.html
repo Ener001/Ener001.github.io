@@ -227,7 +227,24 @@ details.pg summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;a
 .ov2{position:absolute;bottom:8px;right:10px;font:600 13px ui-monospace,Consolas,monospace;color:#f2f2f2;text-shadow:0 1px 2px #000;z-index:1}
 .cb{padding:12px 14px;display:grid;gap:8px}
 .cb h3{font:700 25px/1.08 'Barlow Condensed',sans-serif;margin:0;color:#fff}
-.cb p{margin:0;color:#d0d0d0;white-space:pre-wrap;overflow-wrap:anywhere}
+.cb p{margin:0;color:#d0d0d0;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.cv{cursor:zoom-in}
+.nt{all:unset;cursor:pointer;display:block}.nt:hover{text-decoration:underline}.nt:focus-visible{outline:3px solid #ff3b30;outline-offset:2px}
+.more{font-size:13px;color:#ff6b61;font-weight:600}
+.nbox{width:min(900px,100%);background:#0b0b0b!important;color:#eaeaea!important;padding:0!important;gap:0!important;overflow:auto}
+.nbox .cv{aspect-ratio:auto;cursor:default;min-height:200px}
+.nbox .cv img{height:auto;max-height:70vh;object-fit:contain;background:#000}
+.nbox .cb{padding:16px 18px 18px;gap:10px}
+.nbox .cb h3{font-size:clamp(28px,4vw,40px)}
+.nbox .cb p{display:block;-webkit-line-clamp:unset;font-size:17px;line-height:1.6;color:#e2e2e2}
+.nbox .meta2{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:#b5b5b5}.nbox .meta2 b{color:#fff}
+.nbox .b{background:#171717;color:#eee;border-color:#363636}
+details.mobf>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:44px;font:700 24px 'Barlow Condensed',sans-serif}
+details.mobf>summary::-webkit-details-marker{display:none}
+details.mobf>summary::after{content:'+ Aç';font:600 15px Inter,sans-serif;background:#ff3b30;color:#fff;border-radius:8px;padding:6px 12px}
+details.mobf[open]>summary::after{content:'− Kapat';background:var(--line);color:var(--ink)}
+details.mobf[open]>summary{margin-bottom:10px}
+.tagq{min-height:40px!important}
 .tags{display:flex;gap:6px;flex-wrap:wrap}.tags a{background:#ff3b30;color:#fff;text-decoration:none;border-radius:4px;padding:1px 7px;font-size:13px;font-weight:600}
 .nf{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.nf small{color:#9c9c9c;font-size:13px}
 .vt{display:flex;gap:6px;flex-wrap:wrap}.vt button{min-height:38px;border-radius:8px;border:1px solid #363636;background:#171717;color:#eee;padding:0 10px;cursor:pointer;font-size:13px}.vt button.on{background:#ff3b30;border-color:#ff3b30}
@@ -497,9 +514,10 @@ function render(){
 }
 let profSlug='';
 function route(){
-  const h=location.hash.slice(1);view=['yaklasan','gecmis','istatistik','oyuncular','bahis','admin','mobese'].includes(h)?h:/^oyuncu-[a-z0-9-]+$/.test(h)?'profil':'mac';profSlug=view==='profil'?h.slice(7):'';
+  const h=location.hash.slice(1);view=['yaklasan','gecmis','istatistik','oyuncular','bahis','admin','mobese'].includes(h)?h:/^oyuncu-[a-z0-9-]+$/.test(h)?'profil':/^haber-[A-Za-z0-9]+$/.test(h)?'mobese':'mac';profSlug=view==='profil'?h.slice(7):'';
   $('#v-mac').hidden=view!=='mac';$('#v-list').hidden=view==='mac';
   document.querySelectorAll('.tabs a').forEach(a=>a.dataset.v===(view==='profil'?'oyuncular':view)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  const hm=location.hash.match(/^#haber-([A-Za-z0-9]+)$/);pendNews=hm?hm[1]:'';
   close();swap=null;render();
 }
 function result(s){if(!hasScore(s))return'';const [a,b]=scoreOf(s).map(Number);return a>b?'w':a<b?'l':'d'}
@@ -750,7 +768,7 @@ function rateBox(mid){
     let bad=null;f.querySelectorAll('input[data-p]').forEach(x=>{const v=+x.value.trim().replace(',','.');x.style.borderColor='';if(x.value.trim()&&!(v>=1&&v<=10)){x.style.borderColor='#d33';bad=bad||x}});
     if(bad){bad.focus();return toast('Puan 1 ile 10 arasında olmalı (ör. 7,5 ya da 3,1)')}
     f.querySelectorAll('input[data-p]').forEach(x=>{if(!x.value.trim())return;const v=Math.round(+x.value.trim().replace(',','.')*10)/10;const id=('r-'+s.id+'-'+x.dataset.p+'-'+slug(by)).slice(0,140);
-      put('ratings',{id,m:s.id,p:x.dataset.p,by,v,at:Date.now()});n++});
+      const old=S.ratings[id];put('ratings',{id,m:s.id,p:x.dataset.p,by,v,...(AU?{uid:old&&old.uid&&!isAdmin()?old.uid:AU.uid}:{}),at:Date.now()});n++});
     close();render();toast(n?`${n} oyuncuya puan verildi`:'Puan seçilmedi')};
 }
 function career(sl){
@@ -803,7 +821,7 @@ function renderProfile(sl){
   <div class="wrap">
   <div class="sum"><div><b>${P.length}</b>maç</div><div><b>${sum('g')}</b>gol</div><div><b>${sum('a')}</b>asist</div><div class="w"><b>${dec?Math.round(W/dec*100)+'%':'–'}</b>galibiyet</div><div><b>${sum('y')}</b>sarı kart</div><div class="l"><b>${sum('r')}</b>kırmızı kart</div><div><b>${P.filter(r=>r.mvp).length}</b>maçın adamı</div></div>
   <div class="sg">
-   <section class="evc"><h3>Puan geçmişi</h3>${rs.length?rs.slice(0,12).map(r=>`<div class="rbar" style="--rc:${rCol(r.rt)}"><span>${r.s.date?esc(pdate(r.s.date).toLocaleDateString('tr-TR',{day:'numeric',month:'short'})):''}</span><i style="width:${r.rt*10}%" title="${r.n} kişi puanladı"></i><b>${r.rt.toFixed(1)}</b></div>`).join(''):'<p class="note" style="margin:0">Henüz puan yok. Maç sayfasında "Oyuncuları puanla" ile puan verilir.</p>'}</section>
+   <section class="evc"><div class="evh"><h3>Puan geçmişi</h3>${isAdmin()||!fbOn()?'<button class="b sm" id="redit">Puanları düzenle</button>':''}</div>${rs.length?rs.slice(0,12).map(r=>`<div class="rbar" style="--rc:${rCol(r.rt)}"><span>${r.s.date?esc(pdate(r.s.date).toLocaleDateString('tr-TR',{day:'numeric',month:'short'})):''}</span><i style="width:${r.rt*10}%" title="${r.n} kişi puanladı"></i><b>${r.rt.toFixed(1)}</b></div>`).join(''):'<p class="note" style="margin:0">Henüz puan yok. Maç sayfasında "Oyuncuları puanla" ile puan verilir.</p>'}</section>
    <section class="evc"><h3>Maçları</h3>${C.length?C.map(r=>`<a class="mrow" href="#mac" data-open="${esc(r.s.id)}"><span>${esc(r.s.date?fdate(r.s):'Tarih yok')} · ${esc(r.t.name)}${r.res?` <span class="res ${r.res}">${r.res==='w'?'G':r.res==='l'?'M':'B'}</span>`:''}${r.mvp?' <span class="rt" style="--rc:#b8860b">★ maçın adamı</span>':''}<small>${esc(r.s.teams[0].name)} ${hasScore(r.s)?esc(scoreOf(r.s).join('–')):'vs'} ${esc(r.s.teams[1].name)}${r.pl?'':' · oynamadı'}${r.a?` · ${r.a} asist`:''}</small></span><span class="ev2">${ic(r)}${rtPill(r.rt,r.n)}</span></a>`).join(''):'<p class="note" style="margin:0">Maç yok.</p>'}</section>
    <section class="evc"><h3>Yorumlar${notes.length?` · ${notes.length}`:''}</h3>
     ${fbOn()&&!AU?'<button class="b pri" data-a="login">Yorum yazmak için giriş yap</button>':''}<form class="cmf" id="cmf" ${fbOn()&&!AU?'hidden':''}><input name="by" required maxlength="24" placeholder="Adın" value="${esc(me())}" aria-label="Adın"><input name="tx" required maxlength="300" placeholder="${esc(name)} için bir şey yaz" aria-label="Yorum"><button class="b pri">Gönder</button></form>
@@ -813,6 +831,7 @@ function renderProfile(sl){
     ${gal.length?`<div class="gal">${gal.map(x=>`<button class="gph" data-pg="${esc(x.id)}" aria-label="Fotoğrafı aç"><img src="${esc(x.src)}" alt="" loading="lazy"></button>`).join('')}</div>`:'<p class="note" style="margin:0">Oyuncunun fotoğraflarını buraya ekle.</p>'}</section>
   </div></div>`;
   const pe=$('#pedit');if(pe)pe.onclick=()=>profBox(sl,name,ph);
+  const re=$('#redit');if(re)re.onclick=()=>ratingBox(sl,name);
   const pc=$('#pclaim');if(pc)pc.onclick=()=>{putProf(sl,{name,owner:AU.uid,ownerName:me()});render();toast('Profil artık senin, sadece sen ve yöneticiler düzenleyebilir')};
   const pn=$('#pren');if(pn)pn.onclick=()=>renameBox(sl,name);
   wireNews($('#v-list'));setSong(songOf(pr.song),name);
@@ -1165,31 +1184,49 @@ function newsCard(n){
   const V=n.votes||{},d=Object.values(V).filter(v=>v==='d').length,i=Object.values(V).filter(v=>v==='i').length,my=V[vk()];
   const when=n.when?new Date(n.when):new Date(n.at),ts=isNaN(when)?'':`${pad(when.getDate())}.${pad(when.getMonth()+1)}.${when.getFullYear()} ${pad(when.getHours())}:${pad(when.getMinutes())}`;
   const can=!fbOn()||isAdmin()||(AU&&n.uid===AU.uid);
-  return `<article class="cam"><div class="cv">${okSrc(n.ph)?`<img src="${esc(n.ph)}" alt="" loading="lazy">`:'<div class="noise">GÖRÜNTÜ ALINAMADI</div>'}
+  return `<article class="cam"><div class="cv" data-nopen="${esc(n.id)}">${okSrc(n.ph)?`<img src="${esc(n.ph)}" alt="" loading="lazy">`:'<div class="noise">GÖRÜNTÜ ALINAMADI</div>'}
    <div class="ov1"><span><i class="rec"></i>REC</span><span>CAM ${camNo(n.id)} · ${esc(String(n.loc||'Bilinmeyen konum').toUpperCase())}</span></div><div class="ov2">${esc(ts)}</div></div>
-   <div class="cb"><h3>${esc(n.title)}</h3>${n.tx?`<p>${esc(n.tx)}</p>`:''}
+   <div class="cb"><h3><button class="nt" data-nopen="${esc(n.id)}">${esc(n.title)}</button></h3>${n.tx?`<p>${esc(n.tx)}</p>${n.tx.length>180||n.tx.split('\n').length>4?`<button class="nt more" data-nopen="${esc(n.id)}">Devamını oku</button>`:''}`:''}
    ${(n.tags||[]).length?`<div class="tags">${n.tags.map(t=>`<a href="#oyuncu-${esc(t)}">${esc((allPlayers().find(o=>o.sl===t)||{}).name||prof(t).name||t)}</a>`).join('')}</div>`:''}
    <div class="nf"><small>Muhbir: ${esc(n.by||'?')} · ${esc(fdt(n.at))}</small><span class="vt"><button data-vote="d" data-nid="${esc(n.id)}" class="${my==='d'?'on':''}" aria-pressed="${my==='d'}">Doğrudur · ${d}</button><button data-vote="i" data-nid="${esc(n.id)}" class="${my==='i'?'on':''}" aria-pressed="${my==='i'}">İftira · ${i}</button>${can?`<button data-ndel="${esc(n.id)}">Sil</button>`:''}</span></div></div></article>`;
 }
+let newsOpen=false,pendNews='';
+function newsBox(id){
+  const n=S.news[id];if(!n)return;
+  const when=n.when?new Date(n.when):new Date(n.at),ts=isNaN(when)?'':when.toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+  const html=newsCard(n).replace('<article class="cam">','<article class="cam">').replace(/<p>[\s\S]*?<\/p>/,'');
+  $('#modal').innerHTML=`<div class="ov"><div class="box nbox" role="dialog" aria-label="${esc(n.title)}">${html.replace('<article class="cam">','').replace(/<\/article>$/,'')}
+   <div class="cb" style="padding-top:0">${n.tx?`<p>${esc(n.tx)}</p>`:''}<div class="meta2">${n.loc?`<span>Konum: <b>${esc(n.loc)}</b></span>`:''}${ts?`<span>Zaman: <b>${esc(ts)}</b></span>`:''}<span>Muhbir: <b>${esc(n.by||'?')}</b></span></div>
+   <div class="row"><button class="b" id="nshare">Linki kopyala</button><button class="b" data-a="mclose">Kapat</button></div></div></div></div>`;
+  const B=$('#modal .nbox');B.querySelectorAll('.more').forEach(x=>x.remove());B.querySelectorAll('[data-nopen]').forEach(x=>x.removeAttribute('data-nopen'));
+  const nt=B.querySelector('.nt');if(nt)nt.style.cursor='default';
+  $('[data-a=mclose]').onclick=()=>{close();if(location.hash==='#haber-'+id)history.replaceState(null,'','#mobese')};
+  $('.ov').onclick=e=>{if(e.target.classList.contains('ov'))$('[data-a=mclose]').click()};
+  $('#nshare').onclick=()=>{const u=location.href.split('#')[0]+'#haber-'+id;try{navigator.clipboard.writeText(u).then(()=>toast('Link kopyalandı'),()=>toast(u))}catch(e){toast(u)}};
+  wireNews(B);
+}
 function wireNews(root){
+  root.querySelectorAll('[data-nopen]').forEach(b=>b.onclick=()=>newsBox(b.dataset.nopen));
+  const md=root.querySelector('#mobd');if(md)md.ontoggle=()=>{newsOpen=md.open};
+  const tq=root.querySelector('.tagq');if(tq)tq.oninput=()=>{const v=tkey(tq.value);root.querySelectorAll('.tagbox label').forEach(l=>l.hidden=!!v&&!tkey(l.textContent).includes(v))};
   root.querySelectorAll('[data-vote]').forEach(b=>b.onclick=()=>{if(fbOn()&&!AU)return login();const n=S.news[b.dataset.nid];if(!n)return;const V={...(n.votes||{})},k=vk();if(!k||k==='n:')return toast('Önce adını yaz');
-    if(V[k]===b.dataset.vote)delete V[k];else V[k]=b.dataset.vote;put('news',{...n,votes:V});render()});
-  root.querySelectorAll('[data-ndel]').forEach(b=>b.onclick=()=>{drop('news',b.dataset.ndel);render();toast('Kayıt silindi')});
+    if(V[k]===b.dataset.vote)delete V[k];else V[k]=b.dataset.vote;put('news',{...n,votes:V});const inM=!!b.closest('.nbox');render();if(inM)newsBox(n.id)});
+  root.querySelectorAll('[data-ndel]').forEach(b=>b.onclick=()=>{drop('news',b.dataset.ndel);close();render();toast('Kayıt silindi')});
 }
 let newsTags=new Set(),newsPh='';
 function renderNews(){
   const L=Object.values(S.news).sort((a,b)=>b.at-a.at),P=allPlayers().sort((a,b)=>a.name.localeCompare(b.name,'tr'));
   const fl=$('#nwf');const keep=fl?{t:fl.title.value,x:fl.tx.value,l:fl.loc.value,w:fl.when.value}:null;
   $('#v-list').innerHTML=`<div class="mob-h"><h2><i class="rec"></i>MOBESE</h2><p>Bu hafta Eindhoven MOBESE'lerine yakalananlar</p></div>
-  <section class="evc mobf"><h3 style="margin:0;font:700 24px 'Barlow Condensed',sans-serif">İhbar et</h3>
+  <details class="evc mobf" id="mobd" ${newsOpen?'open':''}><summary>İhbar et</summary>
   ${fbOn()&&!AU?'<p style="margin:0">İhbar etmek için Google ile giriş yap.</p><div class="row"><button class="b pri" data-a="login">Google ile giriş</button></div>':`<form id="nwf" style="display:grid;gap:10px">
    <label>Manşet<input name="title" required maxlength="90" placeholder="Maçtan önceki gece Stratumseind'de görüntülendi"></label>
    <label>Haber<textarea name="tx" maxlength="700" placeholder="Görgü tanıkları saat 02:00 civarı döner kuyruğunda olduğunu söylüyor…"></textarea></label>
    <div class="g2"><label>Konum<input name="loc" maxlength="40" list="locs" placeholder="Stratumseind"><datalist id="locs">${LOCS.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></label>
    <label>Yakalanma zamanı<input name="when" type="datetime-local"></label>
    <label>Kamera görüntüsü (isteğe bağlı)<input name="ph" type="file" accept="image/*"></label></div>
-   <div style="display:grid;gap:3px;font-size:13px;font-weight:600;color:var(--mut)">Yakalananlar<div class="tagbox">${P.map(o=>`<label><input type="checkbox" value="${esc(o.sl)}" ${newsTags.has(o.sl)?'checked':''}> ${esc(o.name)}</label>`).join('')||'Oyuncu yok'}</div></div>
-   <div class="row"><button class="b pri">Yayınla</button></div></form>`}</section>
+   <div style="display:grid;gap:3px;font-size:13px;font-weight:600;color:var(--mut)">Yakalananlar<input class="tagq" type="search" placeholder="Oyuncu ara" aria-label="Etiketlenecek oyuncuyu ara"><div class="tagbox">${P.map(o=>`<label><input type="checkbox" value="${esc(o.sl)}" ${newsTags.has(o.sl)?'checked':''}> ${esc(o.name)}</label>`).join('')||'Oyuncu yok'}</div></div>
+   <div class="row"><button class="b pri">Yayınla</button></div></form>`}</details>
   <div class="feed">${L.map(newsCard).join('')||'<div class="emp">Kameralar sessiz. Şimdilik kimse yakalanmadı.</div>'}</div>`;
   const f=$('#nwf');
   if(f){if(keep){f.title.value=keep.t;f.tx.value=keep.x;f.loc.value=keep.l;f.when.value=keep.w}
@@ -1199,6 +1236,7 @@ function renderNews(){
       put('news',{id:uid(),title:t.slice(0,90),tx:f.tx.value.trim().slice(0,700),loc:f.loc.value.trim().slice(0,40),when:f.when.value||'',tags:[...newsTags],ph:newsPh,by:me()||'Anonim muhbir',...(AU?{uid:AU.uid}:{}),votes:{},at:Date.now()});
       newsTags=new Set();newsPh='';f.reset();render();toast('İhbar yayında')};}
   wireNews($('#v-list'));
+  if(pendNews&&S.news[pendNews]){const id=pendNews;pendNews='';newsBox(id)}
 }
 // ---------- baklava iddiaları ----------
 const BK=['1 kg baklava','Yarım kg baklava','Döner','Lahmacun','Kola + çekirdek','Halı saha parası','Kahvaltı'];
@@ -1239,6 +1277,28 @@ function wireWagers(){
     put('wagers',{...w,acc:{by,...(AU?{uid:AU.uid}:{}),at:Date.now()}});renderBets();toast('İddia kabul edildi, kaybeden ısmarlar')});
   V.querySelectorAll('[data-wdel]').forEach(b=>b.onclick=()=>{drop('wagers',b.dataset.wdel);renderBets();toast('İddia geri çekildi')});
   V.querySelectorAll('[data-wpaid]').forEach(b=>b.onclick=()=>{const w=S.wagers[b.dataset.wpaid];if(!w)return;put('wagers',{...w,paid:true});renderBets();toast('Ödendi olarak işaretlendi')});
+}
+function ratingBox(sl,name){
+  const C=career(sl).filter(r=>r.s.id);
+  const rows=C.map(r=>{const L=rOf(r.s.id,r.p.id).sort((a,b)=>a.at-b.at);
+    return `<h3 style="--c:${esc(r.t.color)}">${esc(r.s.date?fdate(r.s):'Tarih yok')} · ${esc(r.s.teams[0].name)} – ${esc(r.s.teams[1].name)}${r.rt!=null?' · ort. '+r.rt.toFixed(1):''}</h3>
+    ${L.map(x=>`<div class="rrow"><span>${esc(x.by||'?')}<small>${esc(fdt(x.at))}</small></span><span style="display:flex;gap:6px"><input data-rid="${esc(x.id)}" type="text" inputmode="decimal" maxlength="4" value="${esc(String(x.v).replace('.',','))}" aria-label="${esc(x.by)} puanı"><button type="button" class="b ic" data-rdel="${esc(x.id)}" aria-label="${esc(x.by)} puanını sil">×</button></span></div>`).join('')||'<p class="note" style="margin:0">Bu maçta puan yok.</p>'}
+    <div class="rrow"><span><input data-nm="${esc(r.s.id)}|${esc(r.p.id)}" maxlength="24" placeholder="Puan veren adı" value="${esc(me())}" aria-label="Yeni puanı veren"></span><input data-nv="${esc(r.s.id)}|${esc(r.p.id)}" type="text" inputmode="decimal" maxlength="4" placeholder="Yeni puan" aria-label="Yeni puan"></div>`}).join('');
+  $('#modal').innerHTML=`<div class="ov"><form class="box" id="rdf" style="width:min(560px,100%)"><h2>${esc(name)} · puanları düzenle</h2>
+  <p class="note" style="margin:0">Puanı değiştir, × ile sil ya da alttaki boş satırdan yeni puan ekle. 1 ile 10 arası, ör. 7,5.</p>${rows||'<p class="note">Maç yok.</p>'}
+  <div class="row"><button class="b pri">Kaydet</button><button type="button" class="b" data-a="mclose">Vazgeç</button></div></form></div>`;
+  const f=$('#rdf'),del=new Set();f.querySelector('[data-a=mclose]').onclick=close;
+  f.querySelectorAll('[data-rdel]').forEach(b=>b.onclick=()=>{const id=b.dataset.rdel;del.has(id)?del.delete(id):del.add(id);const i=f.querySelector(`[data-rid="${CSS.escape(id)}"]`);i.disabled=del.has(id);i.style.textDecoration=del.has(id)?'line-through':'';b.textContent=del.has(id)?'↺':'×'});
+  const num=v=>{const n=+String(v).trim().replace(',','.');return n>=1&&n<=10?Math.round(n*10)/10:null};
+  f.onsubmit=e=>{e.preventDefault();let bad=null,n=0;
+    f.querySelectorAll('[data-rid]').forEach(i=>{if(!del.has(i.dataset.rid)&&num(i.value)==null)bad=bad||i});
+    f.querySelectorAll('[data-nv]').forEach(i=>{if(i.value.trim()&&num(i.value)==null)bad=bad||i});
+    if(bad){bad.focus();return toast('Puan 1 ile 10 arasında olmalı')}
+    del.forEach(id=>{drop('ratings',id);n++});
+    f.querySelectorAll('[data-rid]').forEach(i=>{const r=S.ratings[i.dataset.rid];if(!r||del.has(r.id))return;const v=num(i.value);if(v!==+r.v){put('ratings',{...r,v,edited:me()});n++}});
+    f.querySelectorAll('[data-nv]').forEach(i=>{if(!i.value.trim())return;const [m,pid]=i.dataset.nv.split('|'),by=(f.querySelector(`[data-nm="${CSS.escape(i.dataset.nv)}"]`).value.trim()||me()||'Yönetici').slice(0,24);
+      put('ratings',{id:('r-'+m+'-'+pid+'-'+slug(by)).slice(0,140),m,p:pid,by,v:num(i.value),...(AU?{uid:AU.uid}:{}),at:Date.now()});n++});
+    close();render();toast(n?`${n} puan değişikliği kaydedildi`:'Değişiklik yok')};
 }
 function formOpts(s,ti){
   const t=s.teams[ti],n=size(s,ti),o=[];
